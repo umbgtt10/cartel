@@ -1,7 +1,7 @@
 # cartel — implementation plan
 
 **Status: agreed 2026-11-16. Slices 1 to 3 released, Raft integrated; restore moved to §4 the same day. Closing
-one ballot at a time, the first of §4 a protocol asked for, built 2026-11-29 for the crate's 0.7.0.** The
+one ballot at a time, the first of §4 to be built, 2026-11-29, for the crate's 0.7.0.** The
 decisions are the ADRs in [`ADRs/`](ADRs/README.md); the vocabulary and the commands are [`DESIGN.md`](DESIGN.md).
 This document says in what order Cartel is built, and the rules that keep each step additive.
 
@@ -112,7 +112,7 @@ an existing answer:
 - a "can no longer reach" answer;
 - weights, then joint consensus, then federated quorums.
 
-**Built since:** closing one ballot at a time, for protocols that decide out of order, asked for HoneyBadger BFT's
+**Built since:** closing one ballot at a time, for protocols that decide out of order, built for HoneyBadger BFT's
 binary agreements: `CloseBallot`, the specification's 0.6.0 and the crate's 0.7.0, a command and an output added and
 nothing changed ([`DESIGN.md`](DESIGN.md) §10).
 

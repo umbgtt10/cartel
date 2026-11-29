@@ -544,6 +544,66 @@
    "id": "99-a-repeated-outsider-is-listed-both-ways",
    "version": "0.5.0",
    "sha256": "745309285ff86530db49b060a6ccbf3eab8f5d2e9983be1486c990c43c15b0e4"
+  },
+  {
+   "id": "110-close-one-ballot",
+   "version": "0.6.0",
+   "sha256": "c125196330a10fb066e3c5facf81c598a3291c19b99b0169cfc22078ced9f4e7"
+  },
+  {
+   "id": "111-questions-settle-out-of-order",
+   "version": "0.6.0",
+   "sha256": "f3d015685a2b9b83c54d2e6a619ed9ad18b90407539bcbab73511ea601f00929"
+  },
+  {
+   "id": "112-a-ballot-closed-alone-is-not-open",
+   "version": "0.6.0",
+   "sha256": "74d61d9ebd66852704f3ea68aaee0f6448845e5c5b86af3da11633a6c07a95ea"
+  },
+  {
+   "id": "113-a-ballot-closed-alone-opens-again-counted-afresh",
+   "version": "0.6.0",
+   "sha256": "b38c96671c9b423c13f5274a06a1beee74a97a6531ac32b204ccd4b5bb1e4ff7"
+  },
+  {
+   "id": "114-closing-a-ballot-not-open-is-refused",
+   "version": "0.6.0",
+   "sha256": "0067779538226a21dbafb08ac3d8d8a77d890913befc6326d709e1d1bdbbefba"
+  },
+  {
+   "id": "115-closing-one-ballot-below-the-point-is-refused-as-closed",
+   "version": "0.6.0",
+   "sha256": "719c0dffcfeb15a1de5ddd85b23ab0fcd09520ba1537e87fc5e2a3a40690f372"
+  },
+  {
+   "id": "116-a-ballot-at-the-point-closes-alone",
+   "version": "0.6.0",
+   "sha256": "937c1ff73cba7831857a110fbaa46db75293c974be5ac9495d03acb489a15e0d"
+  },
+  {
+   "id": "117-closing-one-ballot-leaves-the-close-point",
+   "version": "0.6.0",
+   "sha256": "2d905dfa623852cb4d64ff6b11f816280002f32833c3225df6b8b83d32efee45"
+  },
+  {
+   "id": "118-closing-one-ballot-frees-room",
+   "version": "0.6.0",
+   "sha256": "d9416db4ba9e175a9009a9f96cb3ffb3d9eafdedb443c6788200a98995d025e0"
+  },
+  {
+   "id": "119-a-close-past-a-ballot-closed-alone-makes-it-closed",
+   "version": "0.6.0",
+   "sha256": "3aba99d96ce18ccb2cab39a40b715106640c17588bebf4283358164a82d2ccc9"
+  },
+  {
+   "id": "120-questions-side-by-side-a-ballot-per-alternative",
+   "version": "0.6.0",
+   "sha256": "918ebd3f59dd27c5eb310181bd897c8dfae55a8002c63c1f929a16bb020b4e81"
+  },
+  {
+   "id": "121-closing-one-ballot-at-the-top-of-u64",
+   "version": "0.6.0",
+   "sha256": "df50e3aa89e2bdd4f956187e3e37f0d0a33baa29477a38f0263b346524037d5a"
   }
  ]
 }

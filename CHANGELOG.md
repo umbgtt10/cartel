@@ -5,6 +5,18 @@ version it conforms to. The first release is 0.2.0: 0.1.0 on crates.io is the na
 
 ## [Unreleased]
 
+## [0.7.0] — 2026-11-29
+
+### Published on crates.io
+
+Closing one ballot at a time, the first of the items the plan keeps for later to be built, for HoneyBadger BFT's
+binary agreements, which decide out of order. Conforms to the specification's version 0.6.0; its 12 new vectors are
+released beside the 109 before them, which it answers alike.
+
+#### Changed
+- The README: the commands table, the status and the counts follow; the integrator notes for HoneyBadger BFT say
+  that closing one ballot at a time exists from 0.7.0, and how an agreement's rounds are let go of.
+
 #### Added
 - Closing one ballot at a time (the specification's 0.6.0), for a protocol that decides out of order:
   `CloseBallot { ballot }` closes one open ballot alone and answers `BallotForgotten`. Below the close point it is
