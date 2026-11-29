@@ -105,9 +105,11 @@
 //! aware of the others: [`faction`](https://crates.io/crates/faction) keeps
 //! membership, [`beggar`](https://crates.io/crates/beggar) recovery,
 //! [`padrino`](https://crates.io/crates/padrino) credentials, and
-//! [`cartel`](https://crates.io/crates/cartel) consensus. All are `no_std`,
-//! protocol-independent and specified, each with one entry point and an
-//! observer.
+//! [`cartel`](https://crates.io/crates/cartel) consensus. The protocol sits in
+//! the middle and translates for each at one integration point. All are
+//! `no_std`, protocol-independent and specified, each with one entry point and
+//! an observer. Raft runs on faction, beggar and cartel; padrino is not
+//! integrated yet.
 //! Like beggar, cartel is a registry, not a state machine: every output is a
 //! function of the command and the record of the ballot it addresses.
 //!

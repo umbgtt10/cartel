@@ -9,11 +9,11 @@ so it is tested only through the protocol, and every protocol writes it again. T
 twice, an outsider's vote let in, a quorum reported on votes a crash had lost -- surface under exactly the faults
 consensus exists to survive.
 
-`cartel` takes the counting out: a **formally specified, fully tested registry** that keeps the books on votes and
-decides nothing.
+`cartel` takes the counting out: a **formally specified registry** that keeps the books on votes and decides
+nothing, every line of it reached by the specification's conformance vectors alone.
 
-**Slices 1 to 5 of five are built** (0.6.0, 2026-11-16): ballots, closing, the watermark, the bounds and claims,
-conformant to version 0.5.0 of the specification in [`spec/`](spec/SPEC.md). Version 0.6.1 is on
+**Slices 1 to 5 of five are built** (2026-11-16): ballots, closing, the watermark, the bounds and claims,
+conformant to version 0.5.0 of the specification in [`spec/`](spec/SPEC.md). Version 0.6.2 is on
 [crates.io](https://crates.io/crates/cartel).
 
 ---
@@ -45,7 +45,8 @@ quorum means. The caller owns all of that. `cartel` owns the books.
 - **Specified** — a normative, language-independent specification: prose, a JSON Schema, a decision table and 109
   conformance vectors. The crate is one implementation; an independent model of the specification is another.
 - **Verifiable** — every command in every situation is checked against the model over small electorates, and the
-  invariants after every call over random sequences. No untested paths exist.
+  invariants after every call over random sequences. The vectors exercise every row of the decision table, and every
+  line, region and function of the library is covered, by every tier and by the vectors alone.
 - **Embeddable** — `no_std + alloc`, zero `unsafe`. Given bounds, its memory has a ceiling whatever faulty members
   send, so it runs on a microcontroller as on a server.
 - **Observable** — every call reaches a trait-based `Observer`, once, with its receipt: an accepted command, a
@@ -121,6 +122,19 @@ than the bounds allow. A bound left out is no bound.
 A restarted node creates a fresh instance under a new incarnation, with empty books. Forgetting is safe: given any
 subset of the votes counted, the rules reach no threshold the whole set did not, so a crash can make an instance
 miss a quorum and never report one it did not have.
+
+### Integrator notes: HoneyBadger BFT
+
+HoneyBadger BFT runs N binary agreements an epoch, each in rounds of its own. A ballot is
+`Ballot { question, round, phase }`, and a member is a voter of at most one choice in it.
+
+- **One ballot per value.** In a binary agreement an honest node may send both values in one round: it relays a
+  value once f+1 others have sent it. Mapped onto one ballot with choices 0 and 1, `cartel` would refuse the second
+  as an equivocation, reporting an honest node. Open one ballot per value instead -- the epoch and the agreement in
+  `question`, the agreement's round in `round`, the value in `phase` -- so no member ever votes two choices in one
+  ballot.
+- **Size the `open_ballots` bound** for the ballots open at once: N binary agreements an epoch, each with a ballot
+  per value, about 2N.
 
 ---
 
@@ -207,12 +221,12 @@ The caller owns the protocol. `cartel` owns the books.
 |---|---|
 | Core productive LOC | ~690 |
 | Specification | [`spec/`](./spec/SPEC.md) 0.5.0 — its independent model and the crate answer all 109 vectors as written |
-| Total tests | 353 |
+| Total tests | 232 |
 | Code coverage (productive) | 100%, over every tier and over the conformance tier alone |
 | Crappy functions (CRAP score) | 0 |
 | Unsafe code | 0 — enforced by `#![forbid(unsafe_code)]` |
 | `no_std` | Verified on `thumbv7em-none-eabihf` |
-| Published | [crates.io](https://crates.io/crates/cartel) 0.6.1 |
+| Published | [crates.io](https://crates.io/crates/cartel) 0.6.2 |
 
 ---
 
@@ -278,8 +292,8 @@ drive these tools, each installed once from crates.io:
 ## Roadmap
 
 `cartel` was built in five additive slices -- ballots, closing, the watermark, the bounds, claims -- each a release,
-each answering every vector of the ones before it unchanged. All five are built. A first protocol's integration is
-built, a plug-in of its own keeping its consensus books in every one of its deployments; IBFT's follows.
+each answering every vector of the ones before it unchanged. All five are built. Raft's integration is built, a
+plug-in of its own keeping its consensus books in every one of its deployments; IBFT's follows.
 
 Nothing more is built ahead of need. When a protocol asks: restoring an instance from a checkpoint, withdrawing a
 vote, closing one ballot at a time, an answer that a threshold can no longer be reached, and weights, joint
@@ -308,17 +322,30 @@ library, `validation/` everything that checks it, and `xtask/` the gates.
 
 ## Siblings
 
-`cartel` is one of four bookkeepers a consensus protocol orchestrates, none aware of the others:
+`faction`, `beggar`, `padrino` and `cartel` are four bookkeepers a consensus protocol orchestrates, none aware of the
+others. The protocol sits in the middle and translates for each at one integration point:
 
-| Bookkeeper | Keeps |
-|---|---|
-| [`faction`](https://crates.io/crates/faction) | Membership: whether the cluster is ready, who joins and leaves, who still answers |
-| [`beggar`](https://crates.io/crates/beggar) | Recovery: which chunks of a transfer have moved, at both ends |
-| [`padrino`](https://crates.io/crates/padrino) | Credentials: who may join and on whose word, every claim checked against its evidence |
-| [`cartel`](https://crates.io/crates/cartel) | Consensus: who voted for what, and when a threshold is reached |
+```text
+                  +--------------------------------+
+   faction   <----+                                +---->   beggar
+   membership     |     the consensus protocol     |        recovery
+                  |     one integration point      |
+   padrino   <----+     for each bookkeeper        +---->   cartel
+   credentials    |                                |        consensus
+                  +--------------------------------+
+```
 
-All are `no_std`, protocol-independent and specified, each with one entry point and an observer; the protocol
-translates for each at one integration point.
+| Bookkeeper | Keeps | A call the protocol makes |
+|---|---|---|
+| [`faction`](https://crates.io/crates/faction) | Membership: whether the cluster is ready, who joins and leaves, who still answers | `ReadyObserved { peer_id, epoch }` -- a peer signalled readiness |
+| [`beggar`](https://crates.io/crates/beggar) | Recovery: which chunks of a transfer have moved, at both ends | `ReceiveRecoveryPartial { session_id, first, last, sender, receiver }` -- a run of chunks arrived |
+| [`padrino`](https://crates.io/crates/padrino) | Credentials: who may join and on whose word, every claim checked against its evidence | `VerifyClaim { epoch, claim, rule, evidence }` -- does this claim hold? |
+| [`cartel`](https://crates.io/crates/cartel) | Consensus: who voted for what, and when a threshold is reached | `CastVote { ballot, member, choice }` -- count a member's vote |
+
+All are `no_std`, protocol-independent and specified, each with one entry point and an observer. Raft runs on
+`faction`, `beggar` and `cartel`; `padrino` is not integrated yet. Watch Raft run in the browser at
+[raft.umbertogotti.dev](https://raft.umbertogotti.dev), and read about it in
+[The Ignorant Protocol](https://www.umbertogotti.dev/2026/11/the-ignorant-protocol.html).
 
 ---
 

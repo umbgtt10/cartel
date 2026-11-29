@@ -5,6 +5,25 @@ version it conforms to. The first release is 0.2.0: 0.1.0 on crates.io is the na
 
 ## [Unreleased]
 
+## [0.6.2] — 2026-11-29
+
+### Published on crates.io
+
+A patch release: the README and the crate's front page only; nothing the crate does changes. Conforms to the
+specification's version 0.5.0.
+
+#### Changed
+- The status names one version, the one on crates.io, beside the slices' build date.
+- The roadmap names Raft as the protocol whose integration is built.
+- "No untested paths exist" gives way to what the gates measure: the vectors exercise every row of the decision
+  table, and every line, region and function of the library is covered, by every tier and by the vectors alone.
+- Integrator notes for HoneyBadger BFT: one ballot per value, so an honest node relaying both values is never
+  reported as an equivocation, and the `open_ballots` bound sized for about 2N ballots.
+- The siblings section is the one the four bookkeepers share: the protocol in the middle, a call each makes, and
+  which of them Raft runs on. The front page says the same.
+- The project status counts 232 tests, the sum of the validation table's: the 121 the xtask held went to serge4rust
+  with its gates.
+
 ## [0.6.1] — 2026-11-16
 
 ### Published on crates.io
