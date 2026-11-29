@@ -149,6 +149,28 @@ fn process_of_a_close_closes_the_ballots_below_its_point() {
 }
 
 #[test]
+fn process_of_a_close_of_one_ballot_forgets_that_ballot_alone() {
+    // Arrange
+    let mut cartel = fresh();
+    let _ = cartel.process(open((1, 0, 0), &[1], &[1]));
+    let _ = cartel.process(open((2, 0, 0), &[1], &[1]));
+
+    // Act
+    let receipt = cartel.process(Command::CloseBallot {
+        ballot: Fixtures::ballot(2, 0, 0),
+    });
+
+    // Assert
+    assert_eq!(receipt.output, Output::BallotForgotten);
+    assert_eq!(
+        cartel.process(Command::ListBallots).output,
+        Output::BallotsListed {
+            ballots: vec![Fixtures::ballot(1, 0, 0)],
+        }
+    );
+}
+
+#[test]
 fn process_of_a_measure_answers_the_watermark_and_changes_no_ballot() {
     // Arrange
     let mut cartel = fresh();

@@ -5,7 +5,7 @@ use crate::command::Command;
 use crate::instance_state::InstanceState;
 use crate::lookup::Lookup;
 
-// A situation read from the books as a whole (§5-§7, §10): whether the
+// A situation read from the books as a whole (§5-§7, §10, §13): whether the
 // ballot a command names is open, or below the close point, and whether a
 // close is at or behind it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

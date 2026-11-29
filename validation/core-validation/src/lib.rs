@@ -7,7 +7,8 @@
 //! The testing ladder's cluster simulation tier: several nodes' books, one
 //! cartel instance each, fed the votes of honest, silent and equivocating
 //! members over a seeded transport that loses, duplicates and reorders them,
-//! with nodes that crash and restart fresh -- and the cross-node invariants
+//! with nodes that crash and restart fresh, and nodes that close the ballot
+//! alone and open it again -- and the cross-node invariants
 //! consensus counting must keep, each shown firing on a crafted violation.
 
 extern crate alloc;

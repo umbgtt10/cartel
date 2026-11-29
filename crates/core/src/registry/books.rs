@@ -93,6 +93,20 @@ impl Books {
         }
     }
 
+    // A close of one ballot: refused as closed below the close point, and as
+    // not open where the books hold no record of it; otherwise its record
+    // forgotten, and nothing else -- the close point stays where it was.
+    pub fn close_alone(&mut self, ballot: Ballot) -> Output {
+        if ClosingRows::new(self.close_point).covers(ballot) {
+            return Output::CommandRejected(Rejection::BallotClosed);
+        }
+        self.ballots
+            .remove(&ballot)
+            .map_or(Output::CommandRejected(Rejection::BallotNotOpen), |_| {
+                Output::BallotForgotten
+            })
+    }
+
     // A call counted: its receipt's number, one more than the last.
     pub fn count_call(&mut self) -> u64 {
         let number = self.next_receipt;

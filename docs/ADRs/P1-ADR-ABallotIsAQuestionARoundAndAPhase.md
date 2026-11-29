@@ -63,9 +63,10 @@ Listings and the checkpoint come in ascending order of the key. Every vector car
 slice.
 
 **One close point fits protocols that decide in order:** Raft, IBFT, Tendermint, chained HotStuff. A protocol that
-decides out of order does not fit it: pipelined Multi-Paxos, EPaxos. Slot 7 can be decided while slot 5 is not, and
-closing before slot 6 would end slot 5. Such a protocol needs to close one ballot at a time. That is a command a
-later slice can add, `CloseBallot`, without changing any answer.
+decides out of order does not fit it: pipelined Multi-Paxos, EPaxos, HoneyBadger BFT's binary agreements. Slot 7
+can be decided while slot 5 is not, and closing before slot 6 would end slot 5. Such a protocol closes one ballot at
+a time: `CloseBallot`, added in the specification's 0.6.0 without changing any answer
+([P1-ADR-ABallotClosedAloneIsForgotten](P1-ADR-ABallotClosedAloneIsForgotten.md)).
 
 **Independent consensus groups, shards for instance, are separate instances,** not a fourth level of the key.
 

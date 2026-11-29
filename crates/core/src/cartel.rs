@@ -46,6 +46,7 @@ impl Cartel {
                 choice,
             } => self.books.cast(*ballot, *member, choice.clone()),
             Command::CloseBallots { before } => self.books.close(*before),
+            Command::CloseBallot { ballot } => self.books.close_alone(*ballot),
             Command::MeasureWatermark {
                 positions,
                 threshold,

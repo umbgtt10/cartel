@@ -22,6 +22,27 @@ fn before() -> InstanceState {
 }
 
 #[test]
+fn encoded_of_ballot_forgotten_carries_nothing() {
+    // Arrange
+    let command = Commands::close_alone(States::key(1, 0, 0));
+    let state = before();
+    let after = Change::BallotForgotten.applied(&command, &state);
+
+    // Act
+    let output = OutputName::BallotForgotten.encoded(
+        None,
+        &Call {
+            command: &command,
+            before: &state,
+            after: &after,
+        },
+    );
+
+    // Assert
+    assert_eq!(output, json!({"BallotForgotten": {}}));
+}
+
+#[test]
 fn encoded_of_ballot_opened_carries_nothing() {
     // Arrange
     let command = Commands::open(States::key(2, 0, 0), &[1], &[1]);

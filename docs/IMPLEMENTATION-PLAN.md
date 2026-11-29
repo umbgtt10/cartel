@@ -1,6 +1,7 @@
 # cartel — implementation plan
 
-**Status: agreed 2026-11-16. Slices 1 to 3 released, Raft integrated; restore moved to §4 the same day.** The
+**Status: agreed 2026-11-16. Slices 1 to 3 released, Raft integrated; restore moved to §4 the same day. Closing
+one ballot at a time, the first of §4 a protocol asked for, built 2026-11-29 for the crate's 0.7.0.** The
 decisions are the ADRs in [`ADRs/`](ADRs/README.md); the vocabulary and the commands are [`DESIGN.md`](DESIGN.md).
 This document says in what order Cartel is built, and the rules that keep each step additive.
 
@@ -108,9 +109,12 @@ an existing answer:
 - restoring an instance from a checkpoint, under a new incarnation, first planned as slice 4, with the replay tier
   resynchronising from a checkpoint and the cluster simulation restarting nodes from older checkpoints;
 - withdrawing a vote, if IBFT's rule for view changes ahead moves into Cartel;
-- closing one ballot at a time, for protocols that decide out of order;
 - a "can no longer reach" answer;
 - weights, then joint consensus, then federated quorums.
+
+**Built since:** closing one ballot at a time, for protocols that decide out of order, asked for HoneyBadger BFT's
+binary agreements: `CloseBallot`, the specification's 0.6.0 and the crate's 0.7.0, a command and an output added and
+nothing changed ([`DESIGN.md`](DESIGN.md) §10).
 
 ## 5. Each slice's routine
 

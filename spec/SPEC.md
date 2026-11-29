@@ -1,14 +1,15 @@
 # cartel — the specification
 
-**Version 0.5.0.** The four parts of this specification are versioned together: this prose, the data model in
+**Version 0.6.0.** The four parts of this specification are versioned together: this prose, the data model in
 [`schema.json`](schema.json), the decision table in [`matrix.json`](matrix.json) and the conformance vectors in
 [`vectors/`](vectors/). It is normative; the `cartel` crate is one implementation of it, and where the two disagree
 the specification is right ([`P0-ADR-SpecificationIsNormativeCrateIsReference`](../docs/ADRs/P0-ADR-SpecificationIsNormativeCrateIsReference.md)).
 
-**What 0.5.0 covers:** ballots, closing, the watermark, the bounds and claims. An instance, created fresh with the
-bounds it is given, and the observer it reports every call to; `OpenBallot`, `CastVote` and `CloseBallots`;
-`MeasureWatermark` and `ExamineClaim`; the queries `ShowBallot`, `ListBallots` and `ShowBooks`, the checkpoint; each
-with every row it has. 0.5.0 is 0.4.0 with claims (§12). What later versions may add is §13.
+**What 0.6.0 covers:** ballots, closing, the watermark, the bounds, claims and closing one ballot at a time. An
+instance, created fresh with the bounds it is given, and the observer it reports every call to; `OpenBallot`,
+`CastVote`, `CloseBallots` and `CloseBallot`; `MeasureWatermark` and `ExamineClaim`; the queries `ShowBallot`,
+`ListBallots` and `ShowBooks`, the checkpoint; each with every row it has. 0.6.0 is 0.5.0 with closing one ballot at
+a time (§13). What later versions may add is §14.
 
 ## 1. Conventions
 
@@ -96,7 +97,8 @@ drives the instance ([`P1-ADR-ABallotIsAQuestionARoundAndAPhase`](../docs/ADRs/P
 - **its tally:** for each choice voted in it, its voters, in ascending order. A choice no one voted for is not in
   the tally.
 
-A ballot is open from the `OpenBallot` that opens it until a `CloseBallots` closes it (§10).
+A ballot is open from the `OpenBallot` that opens it until a `CloseBallots` closes it (§10), or a `CloseBallot`
+closes it alone (§13).
 
 **The close point** is none on a fresh instance, and a question and a round once a close has moved it. Points are
 ordered by question, then round. A ballot is **below** the close point when its question and round come before the
@@ -111,7 +113,8 @@ reaches at most one threshold.
 
 **Ballots do not interfere.** A command that names a ballot changes no other ballot's record, and what it answers
 depends on no other ballot's record. A member may vote one choice in one ballot and another in the next. A close
-names a point, not a ballot: it closes every ballot below the point and leaves the rest as they were.
+names a point, not a ballot: it closes every ballot below the point and leaves the rest as they were. A close of one
+ballot closes that ballot alone.
 
 **Forgetting is safe.** Given any subset of the votes counted in a ballot, the rules reach no threshold for a choice
 that the whole set did not reach for it. A crash can make an instance miss a quorum, and never report one the votes
@@ -282,19 +285,41 @@ refuse any outsider, and each rule reads these facts.
 **Changes nothing** but the receipt number. It names no ballot and touches none. It keeps nothing, so no bound
 applies to it.
 
-## 13. Not yet
+## 13. `CloseBallot`
+
+**Carries:** `ballot`. A close before a point (§10) fits a protocol that decides in order. One that runs several
+questions side by side, each in rounds of its own, and settles them out of order cannot close one question's rounds
+before a point without closing every lower question still running. It closes the ballots it is done with one at a
+time ([`P1-ADR-ABallotClosedAloneIsForgotten`](../docs/ADRs/P1-ADR-ABallotClosedAloneIsForgotten.md)).
+
+| row | situation | output |
+|---|---|---|
+| `ballot-closed` | `ballot` is below the close point | `CommandRejected(BallotClosed)` |
+| `ballot-not-open` | `ballot` is not open | `CommandRejected(BallotNotOpen)` |
+| `ballot-forgotten` | otherwise | `BallotForgotten` |
+
+**Forgotten:** the ballot is no longer open, and its record is gone. Every other ballot is left as it was, and the
+close point does not move. The ballot no longer counts toward the bound on open ballots (§2).
+
+**Nothing of it is kept.** The books remember only the close point (§4), so a ballot closed alone is not below it,
+and the rows that meet it say it is not open, not that it is closed. It may be opened again, and is then counted
+afresh, its tally empty. That is forgetting, as a restart forgets, and safe for the same reason (§4): a quorum it
+reaches afresh is of votes its members cast in it, and only a member that voted two choices can be counted for both.
+Which ballots the protocol has closed alone, and whether it opens one again, is the protocol's. Once a close moves
+the point past such a ballot, it is closed, as every ballot below the point is.
+
+## 14. Not yet
 
 The order of building is [`IMPLEMENTATION-PLAN.md`](../docs/IMPLEMENTATION-PLAN.md). Every slice it plans is in
-0.5.0. Each later version only adds.
+0.5.0, and 0.6.0 adds closing one ballot at a time. Each later version only adds.
 
 **Later, when a protocol asks:**
 - restoring an instance from a checkpoint, under a new incarnation;
 - withdrawing a vote;
-- closing one ballot at a time;
 - an answer that a threshold can no longer be reached;
 - weights, joint consensus and federated quorums, as new forms of the quorum.
 
-## 14. Conformance
+## 15. Conformance
 
 **A vector is an initial state, steps, and a final state.** The initial state is an origin: fresh, with the bounds it gives. Each
 step is a command and the receipt it must be answered with. The final state is the checkpoint a `ShowBooks` issued

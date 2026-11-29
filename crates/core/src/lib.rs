@@ -13,17 +13,19 @@
 //! checks no signature, computes no threshold, casts no vote of its own, times
 //! nothing and stores nothing durably: those are the protocol's.
 //!
-//! **Slices 1 to 5 are built** -- conformant to version 0.5.0 of the
-//! specification in the repository's `spec/`.
+//! **Slices 1 to 5 are built, and closing one ballot at a time** --
+//! conformant to version 0.6.0 of the specification in the repository's
+//! `spec/`.
 //!
 //! # What it does
 //!
-//! `OpenBallot`, `CastVote` and `CloseBallots`; `MeasureWatermark` and
-//! `ExamineClaim`; the queries `ShowBallot`, `ListBallots` and `ShowBooks`, the
-//! checkpoint.
+//! `OpenBallot`, `CastVote`, `CloseBallots` and `CloseBallot`;
+//! `MeasureWatermark` and `ExamineClaim`; the queries `ShowBallot`,
+//! `ListBallots` and `ShowBooks`, the checkpoint.
 //!
 //! * **Counting** -- a member is a voter of at most one choice; a second choice is an equivocation, reported and never counted.
 //! * **Closing** -- the protocol closes every ballot before a question and a round; the point only moves forward, so a late vote is refused as closed, not as unknown.
+//! * **Closing one ballot** -- a protocol that decides out of order closes one ballot alone; it is forgotten, nothing of it kept and no point moved.
 //! * **The watermark** -- the highest position at least a threshold of members have reached, from positions the protocol hands in and cartel never keeps.
 //! * **Claims** -- a quorum the protocol did not count, examined against an electorate and a threshold and answered with facts: the members counted, the outsiders, the repeats, whether they reach it.
 //! * **Bounds** -- the most ballots open, the most members an electorate may name, the most bytes a choice may have; a command that would exceed one is refused, so the books never hold more.

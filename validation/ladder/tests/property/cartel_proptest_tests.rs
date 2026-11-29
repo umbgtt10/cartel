@@ -6,9 +6,11 @@
 // and under any, and the invariants after every call -- receipts one more on
 // every call, no ballot touched by a command naming another, no member a
 // voter of two choices in a ballot, the books within every bound given, a
-// claim changing nothing -- and forgetting safe: of the votes counted, any
-// subset reaches no quorum the whole set did not, and of a claim's voters,
-// any subset reaches no threshold the whole list did not.
+// claim changing nothing, a ballot closed alone no longer open and the close
+// point where it was -- and forgetting safe: of the votes counted, ballots
+// closed alone and opened again among them, any subset reaches no quorum the
+// whole set did not, and of a claim's voters, any subset reaches no threshold
+// the whole list did not.
 
 use crate::support::both_sides::BothSides;
 use crate::support::random_commands::RandomCommands;
@@ -59,6 +61,7 @@ fn named(command: &Command) -> Option<Ballot> {
     match command {
         Command::OpenBallot { ballot, .. }
         | Command::CastVote { ballot, .. }
+        | Command::CloseBallot { ballot }
         | Command::ShowBallot { ballot } => Some(*ballot),
         Command::CloseBallots { .. }
         | Command::MeasureWatermark { .. }
@@ -106,6 +109,27 @@ proptest! {
             let distinct: BTreeSet<u64> = voters.iter().copied().collect();
             assert_eq!(voters.len(), distinct.len(), "{record:?}");
         }
+    }
+
+    #[test]
+    fn process_of_a_close_of_one_ballot_after_any_sequence_leaves_it_not_open_and_the_close_point_where_it_was(
+        commands in RandomCommands::sequence(),
+        ballot in RandomCommands::ballot(),
+    ) {
+        // Arrange
+        let mut cartel = fresh();
+        for command in commands {
+            let _ = cartel.process(command);
+        }
+        let before = books(&mut cartel);
+
+        // Act
+        let _ = cartel.process(Command::CloseBallot { ballot });
+
+        // Assert
+        let after = books(&mut cartel);
+        assert_eq!(after.close_point, before.close_point);
+        assert!(after.ballots.iter().all(|record| record.ballot != ballot), "{after:?}");
     }
 
     #[test]
@@ -211,7 +235,7 @@ proptest! {
             .iter()
             .filter(|command| {
                 let output = cartel.process((*command).clone()).output;
-                matches!(command, Command::OpenBallot { .. } | Command::CloseBallots { .. })
+                matches!(command, Command::OpenBallot { .. } | Command::CloseBallots { .. } | Command::CloseBallot { .. })
                     || matches!(output, Output::VoteCounted { .. } | Output::QuorumReached { .. })
             })
             .cloned()
@@ -220,7 +244,7 @@ proptest! {
             .iter()
             .zip(kept.iter().cycle())
             .filter(|(command, keep)| {
-                matches!(command, Command::OpenBallot { .. } | Command::CloseBallots { .. }) || **keep
+                matches!(command, Command::OpenBallot { .. } | Command::CloseBallots { .. } | Command::CloseBallot { .. }) || **keep
             })
             .map(|(command, _)| command.clone())
             .collect();

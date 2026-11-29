@@ -36,6 +36,7 @@ fn row_ids_of_the_rule_book_are_its_rows_in_check_order() {
             "vote-counted",
             "close-behind",
             "ballots-closed",
+            "ballot-forgotten",
             "watermark-measured",
             "claim-examined",
             "ballot-shown",
@@ -90,5 +91,20 @@ fn rule_of_a_row_is_its_situation_and_its_change() {
                 change: Change::Nothing,
             },
         ]
+    );
+}
+
+#[test]
+fn rule_of_ballot_forgotten_always_applies_and_forgets_the_ballot() {
+    // Arrange & Act
+    let rule = RuleBook::rule("ballot-forgotten");
+
+    // Assert
+    assert_eq!(
+        rule,
+        Rule {
+            situation: Situation::Always,
+            change: Change::BallotForgotten,
+        }
     );
 }

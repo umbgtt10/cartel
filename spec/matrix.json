@@ -1,5 +1,5 @@
 {
- "version": "0.5.0",
+ "version": "0.6.0",
  "rows": [
   {
    "id": "empty-electorate",
@@ -74,7 +74,8 @@
    "commands": [
     "OpenBallot",
     "CastVote",
-    "ShowBallot"
+    "ShowBallot",
+    "CloseBallot"
    ],
    "situation": "`ballot` is below the close point: its question and round come before the point's",
    "output": "CommandRejected",
@@ -110,7 +111,8 @@
    "id": "ballot-not-open",
    "commands": [
     "CastVote",
-    "ShowBallot"
+    "ShowBallot",
+    "CloseBallot"
    ],
    "situation": "`ballot` is not open",
    "output": "CommandRejected",
@@ -175,6 +177,14 @@
    ],
    "situation": "otherwise: the close point becomes `before`, and every open ballot below it is closed",
    "output": "BallotsClosed"
+  },
+  {
+   "id": "ballot-forgotten",
+   "commands": [
+    "CloseBallot"
+   ],
+   "situation": "otherwise: the ballot is no longer open and its record is gone; the close point does not move",
+   "output": "BallotForgotten"
   },
   {
    "id": "watermark-measured",

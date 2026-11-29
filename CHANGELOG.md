@@ -5,6 +5,25 @@ version it conforms to. The first release is 0.2.0: 0.1.0 on crates.io is the na
 
 ## [Unreleased]
 
+#### Added
+- Closing one ballot at a time (the specification's 0.6.0), for a protocol that decides out of order:
+  `CloseBallot { ballot }` closes one open ballot alone and answers `BallotForgotten`. Below the close point it is
+  refused with `BallotClosed`, and a ballot not open with `BallotNotOpen`. Nothing of the ballot is kept: the close
+  point does not move and its room under the `open_ballots` bound is free again; above the point a vote for it is
+  refused as not open, and an opening counts it afresh. `Command` and `Output` gain the variants; no rejection,
+  origin or checkpoint field is added.
+- The ladder: 12 vectors; a matrix tier closing each of five ballots alone around a close point, then meeting each
+  with an opening, a vote, a query and a close; properties that a ballot closed alone is no longer open and the
+  close point where it was, and that a subset of the votes counted, ballots closed alone and opened again among
+  them, reaches no quorum the whole set did not; closes of one ballot in the random sequences and so in replay; a
+  memory run of questions side by side, their ballots closed one at a time, holding as much after a hundred rounds
+  as after one; a cluster simulation whose nodes close the ballot alone and open it again, quorum intersection kept
+  and the ballot counted afresh. A close that forgets every phase of its round, one that keeps the record, and one
+  answering from state the log does not hold, each planted in the crate, are caught by conformance, the matrix,
+  the properties, the memory tier, the cluster simulation and replay.
+- DESIGN.md §10 settles the design for the owner's review, with `P1-ADR-ABallotClosedAloneIsForgotten`: a ballot
+  closed alone is forgotten, since remembering it would cost memory no bound can size.
+
 ## [0.6.2] — 2026-11-29
 
 ### Published on crates.io

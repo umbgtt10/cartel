@@ -8,6 +8,35 @@ use cartel_spec_model::rules::change::Change;
 use cartel_spec_model::vocabulary::command_name::CommandName;
 
 #[test]
+fn applied_of_ballot_forgotten_forgets_that_ballot_alone_and_moves_no_point() {
+    // Arrange
+    let state = InstanceState {
+        close_point: Some(States::point(1, 0)),
+        ..States::holding(vec![
+            States::ballot(States::key(2, 0, 0), &[1, 2], &[2], &[(1, &[0xaa])]),
+            States::ballot(States::key(2, 0, 1), &[1, 2], &[2], &[(1, &[0xaa])]),
+            States::ballot(States::key(1, 5, 0), &[1], &[1], &[]),
+        ])
+    };
+
+    // Act
+    let after =
+        Change::BallotForgotten.applied(&Commands::close_alone(States::key(2, 0, 0)), &state);
+
+    // Assert
+    assert_eq!(
+        after,
+        InstanceState {
+            close_point: Some(States::point(1, 0)),
+            ..States::holding(vec![
+                States::ballot(States::key(2, 0, 1), &[1, 2], &[2], &[(1, &[0xaa])]),
+                States::ballot(States::key(1, 5, 0), &[1], &[1], &[]),
+            ])
+        }
+    );
+}
+
+#[test]
 fn applied_of_ballot_opened_opens_the_ballot_with_an_empty_tally() {
     // Arrange
     let command = Commands::open(States::key(1, 0, 0), &[2, 1], &[2]);

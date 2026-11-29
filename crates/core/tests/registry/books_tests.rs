@@ -155,6 +155,76 @@ fn checkpoint_of_fresh_books_holds_no_ballot_and_numbers_from_one() {
 }
 
 #[test]
+fn close_alone_of_a_ballot_below_the_close_point_is_refused_as_closed() {
+    // Arrange
+    let mut books = Books::new(Fixtures::instance(), Bounds::default());
+    let _ = books.close(Fixtures::point(2, 0));
+
+    // Act
+    let outputs = [
+        books.close_alone(Fixtures::ballot(1, 9, 9)),
+        books.close_alone(Fixtures::ballot(2, 0, 0)),
+    ];
+
+    // Assert
+    assert_eq!(
+        outputs,
+        [
+            Output::CommandRejected(Rejection::BallotClosed),
+            Output::CommandRejected(Rejection::BallotNotOpen),
+        ]
+    );
+}
+
+#[test]
+fn close_alone_of_a_ballot_not_open_is_refused_and_changes_nothing() {
+    // Arrange
+    let mut books = Books::new(Fixtures::instance(), Bounds::default());
+    let _ = books.open(Fixtures::ballot(1, 0, 0), &[1], &[1]);
+    let before = books.checkpoint();
+
+    // Act
+    let output = books.close_alone(Fixtures::ballot(1, 0, 1));
+
+    // Assert
+    assert_eq!(output, Output::CommandRejected(Rejection::BallotNotOpen));
+    assert_eq!(books.checkpoint(), before);
+}
+
+#[test]
+fn close_alone_of_an_open_ballot_forgets_it_alone_and_moves_no_point() {
+    // Arrange
+    let mut books = Books::new(Fixtures::instance(), Bounds::default());
+    let _ = books.close(Fixtures::point(1, 0));
+    for ballot in [
+        Fixtures::ballot(2, 0, 0),
+        Fixtures::ballot(2, 0, 1),
+        Fixtures::ballot(1, 0, 0),
+    ] {
+        let _ = books.open(ballot, &[1, 2], &[2]);
+    }
+    let _ = books.cast(Fixtures::ballot(1, 0, 0), 1, Fixtures::choice(&[0xaa]));
+
+    // Act
+    let output = books.close_alone(Fixtures::ballot(2, 0, 0));
+
+    // Assert
+    assert_eq!(output, Output::BallotForgotten);
+    let checkpoint = books.checkpoint();
+    assert_eq!(checkpoint.close_point, Some(Fixtures::point(1, 0)));
+    let open: Vec<_> = checkpoint
+        .ballots
+        .iter()
+        .map(|record| record.ballot)
+        .collect();
+    assert_eq!(
+        open,
+        vec![Fixtures::ballot(1, 0, 0), Fixtures::ballot(2, 0, 1)]
+    );
+    assert_eq!(checkpoint.ballots[0].tally[0].voters, vec![1]);
+}
+
+#[test]
 fn close_at_or_behind_the_close_point_is_refused_naming_it() {
     // Arrange
     let mut books = Books::new(Fixtures::instance(), Bounds::default());
@@ -244,6 +314,49 @@ fn open_of_a_ballot_at_full_books_is_refused_until_a_close_frees_one() {
             Output::BallotOpened,
         ]
     );
+}
+
+#[test]
+fn open_of_a_ballot_at_full_books_opens_once_one_is_closed_alone() {
+    // Arrange
+    let mut books = Books::new(
+        Fixtures::instance(),
+        Bounds {
+            open_ballots: Some(1),
+            ..Bounds::default()
+        },
+    );
+    let _ = books.open(Fixtures::ballot(2, 0, 0), &[1], &[1]);
+
+    // Act
+    let refused = books.open(Fixtures::ballot(1, 0, 0), &[1], &[1]);
+    let _ = books.close_alone(Fixtures::ballot(2, 0, 0));
+    let opened = books.open(Fixtures::ballot(1, 0, 0), &[1], &[1]);
+
+    // Assert
+    assert_eq!(
+        [refused, opened],
+        [
+            Output::CommandRejected(Rejection::BooksFull { bound: 1 }),
+            Output::BallotOpened,
+        ]
+    );
+}
+
+#[test]
+fn open_of_a_ballot_closed_alone_opens_it_again_with_an_empty_tally() {
+    // Arrange
+    let mut books = Books::new(Fixtures::instance(), Bounds::default());
+    let _ = books.open(Fixtures::ballot(1, 0, 0), &[1, 2], &[2]);
+    let _ = books.cast(Fixtures::ballot(1, 0, 0), 1, Fixtures::choice(&[0xaa]));
+    let _ = books.close_alone(Fixtures::ballot(1, 0, 0));
+
+    // Act
+    let output = books.open(Fixtures::ballot(1, 0, 0), &[1, 2], &[2]);
+
+    // Assert
+    assert_eq!(output, Output::BallotOpened);
+    assert!(books.checkpoint().ballots[0].tally.is_empty());
 }
 
 #[test]

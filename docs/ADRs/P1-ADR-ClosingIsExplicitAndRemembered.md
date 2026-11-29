@@ -40,8 +40,9 @@ observer should see it as late, not as a ballot never heard of.
 
 **Tombstones per ballot.** Rejected: unbounded.
 
-**Closing one ballot at a time.** Rejected: protocols let go by range, and one command per ballot would multiply
-the calls.
+**Closing one ballot at a time, as the only close.** Rejected: a protocol that decides in order lets go by range,
+and one command per ballot would multiply its calls. A protocol that decides out of order closes one ballot at a
+time beside the close point ([P1-ADR-ABallotClosedAloneIsForgotten](P1-ADR-ABallotClosedAloneIsForgotten.md)).
 
 ## Consequences
 
@@ -50,9 +51,9 @@ the calls.
   its own is a different rule. Whether it stays IBFT's policy, or Cartel withdraws a vote, is an open question in
   [`../DESIGN.md`](../DESIGN.md).
 - **The bound on open ballots keeps ballots ahead finite either way.**
-- **One close point fits protocols that decide in order.** A protocol that decides out of order needs to close one
-  ballot at a time, a command a later slice can add
-  ([P1-ADR-ABallotIsAQuestionARoundAndAPhase](P1-ADR-ABallotIsAQuestionARoundAndAPhase.md)).
+- **One close point fits protocols that decide in order.** A protocol that decides out of order closes one ballot
+  at a time with `CloseBallot`, which forgets the ballot and moves no point
+  ([P1-ADR-ABallotClosedAloneIsForgotten](P1-ADR-ABallotClosedAloneIsForgotten.md)).
 
 ## Enforcement
 

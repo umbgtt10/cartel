@@ -29,8 +29,10 @@ const BALLOT: Ballot = Ballot {
 // One ballot counted on every node of a cluster, the way a protocol would
 // drive its books: every node opens it over all the members with the setup's
 // threshold, every member's votes are sent to every node over the faulty
-// transport, and a node that crashes restarts fresh under its next
-// incarnation and opens the ballot again, the votes it had counted lost.
+// transport, a node that crashes restarts fresh under its next incarnation
+// and opens the ballot again, the votes it had counted lost, and a node that
+// closes the ballot alone opens it again on the same instance, the votes it
+// had counted forgotten.
 pub struct ClusterSimulation {
     setup: ClusterSetup,
     random: SeededRandom,
@@ -106,7 +108,12 @@ impl ClusterSimulation {
                 let incarnation = nodes[index].0 + 1;
                 nodes[index] = (incarnation, self.opened(delivery.node, incarnation));
             }
+            let reopened = self.random.chance(self.setup.faults.reopening);
             let (incarnation, books) = &mut nodes[index];
+            if reopened {
+                let _ = books.process(Command::CloseBallot { ballot: BALLOT });
+                let _ = books.process(self.opening());
+            }
             let receipt = books.process(Command::CastVote {
                 ballot: BALLOT,
                 member: delivery.member,
@@ -136,11 +143,15 @@ impl ClusterSimulation {
             }),
             Box::new(NoOpObserver),
         );
-        let _ = books.process(Command::OpenBallot {
+        let _ = books.process(self.opening());
+        books
+    }
+
+    fn opening(&self) -> Command {
+        Command::OpenBallot {
             ballot: BALLOT,
             electorate: (1..=self.setup.members).collect(),
             thresholds: vec![self.setup.threshold],
-        });
-        books
+        }
     }
 }

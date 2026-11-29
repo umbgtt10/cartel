@@ -34,6 +34,7 @@ proptest! {
                 loss: 10,
                 duplication: 10,
                 crash,
+                reopening: 0,
             },
             seed,
         };
@@ -62,6 +63,7 @@ fn run_with_crashes_sees_quorums_from_later_incarnations() {
                     loss: 0,
                     duplication: 0,
                     crash: 30,
+                    reopening: 0,
                 },
                 seed,
             })

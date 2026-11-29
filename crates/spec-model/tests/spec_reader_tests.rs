@@ -27,6 +27,17 @@ fn command_of_a_claim_reads_its_electorate_threshold_and_voters() {
 }
 
 #[test]
+fn command_of_a_close_of_one_ballot_reads_its_ballot() {
+    // Arrange & Act
+    let command = SpecReader::command(&json!({"CloseBallot": {
+        "ballot": {"question": "7", "round": "1", "phase": "2"},
+    }}));
+
+    // Assert
+    assert_eq!(command, Commands::close_alone(States::key(7, 1, 2)));
+}
+
+#[test]
 fn command_of_a_close_reads_its_point() {
     // Arrange & Act
     let command =

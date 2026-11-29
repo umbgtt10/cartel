@@ -17,6 +17,7 @@ pub enum Change {
     BallotOpened,
     VoteCast,
     BallotsClosed,
+    BallotForgotten,
 }
 
 impl Change {
@@ -48,6 +49,9 @@ impl Change {
                     .retain(|ballot| !Lookup::is_below(ballot.key, point));
                 after.close_point = Some(point);
             }
+            Change::BallotForgotten => after
+                .ballots
+                .retain(|ballot| Some(ballot.key) != command.ballot),
         }
         after
     }

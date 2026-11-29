@@ -98,6 +98,7 @@ fn run_of_one_seed_twice_sees_the_same_quorums() {
         loss: 20,
         duplication: 20,
         crash: 10,
+        reopening: 10,
     };
 
     // Act

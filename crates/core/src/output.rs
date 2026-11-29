@@ -23,6 +23,7 @@ pub enum Output {
     BallotsClosed {
         ballots: Vec<Ballot>,
     },
+    BallotForgotten,
     WatermarkMeasured {
         position: u64,
     },

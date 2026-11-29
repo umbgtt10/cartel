@@ -27,6 +27,13 @@ impl Commands {
         }
     }
 
+    pub fn close_alone(key: BallotKey) -> Command {
+        Command {
+            ballot: Some(key),
+            ..Self::of(CommandName::CloseBallot)
+        }
+    }
+
     pub fn examine(electorate: &[u64], threshold: u64, voters: &[u64]) -> Command {
         Command {
             electorate: Some(electorate.to_vec()),

@@ -23,6 +23,9 @@ pub enum Command {
     CloseBallots {
         before: ClosePoint,
     },
+    CloseBallot {
+        ballot: Ballot,
+    },
     MeasureWatermark {
         positions: Vec<MemberPosition>,
         threshold: u64,

@@ -17,7 +17,7 @@ use proptest::prop_oneof;
 // ballots, members 0 to 4, four choices -- the empty one, two of one byte,
 // one of two -- electorates and thresholds of every shape, well formed or not,
 // closes before points around the ballots, ahead of the close point or not,
-// and measures of positions that may repeat a member, at thresholds in range
+// closes of one ballot, open or not, and measures of positions that may repeat a member, at thresholds in range
 // or not, and claims of voters that may repeat or stand outside their
 // electorate -- and the bounds an instance in that world may be given, each
 // left out or from 0 to 3, so the sequences meet them too.
@@ -86,6 +86,7 @@ impl RandomCommands {
             1 => (0..4_u64, 0..3_u64).prop_map(|(question, round)| Command::CloseBallots {
                 before: ClosePoint { question, round },
             }),
+            1 => Self::ballot().prop_map(|ballot| Command::CloseBallot { ballot }),
             1 => Self::ballot().prop_map(|ballot| Command::ShowBallot { ballot }),
             1 => Just(Command::ListBallots),
             1 => Just(Command::ShowBooks),

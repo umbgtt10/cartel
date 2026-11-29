@@ -4,4 +4,5 @@
 mod ballot_sequence_tests;
 mod bounded_flood_tests;
 mod counting_allocator_tests;
+mod side_by_side_questions_tests;
 mod support;

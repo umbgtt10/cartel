@@ -66,6 +66,9 @@ impl SpecWriter {
             Command::CloseBallots { before } => {
                 json!({"CloseBallots": {"before": Self::point(*before)}})
             }
+            Command::CloseBallot { ballot } => {
+                json!({"CloseBallot": {"ballot": Self::ballot(ballot)}})
+            }
             Command::MeasureWatermark {
                 positions,
                 threshold,
@@ -166,6 +169,7 @@ impl SpecWriter {
             Output::BallotsClosed { ballots } => json!({"BallotsClosed": {
                 "ballots": ballots.iter().map(Self::ballot).collect::<Vec<Value>>(),
             }}),
+            Output::BallotForgotten => json!({"BallotForgotten": {}}),
             Output::WatermarkMeasured { position } => {
                 json!({"WatermarkMeasured": {"position": Self::number(*position)}})
             }

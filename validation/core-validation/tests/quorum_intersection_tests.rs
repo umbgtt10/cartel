@@ -47,6 +47,7 @@ fn setup() -> impl Strategy<Value = ClusterSetup> {
                     loss,
                     duplication,
                     crash: 0,
+                    reopening: 0,
                 },
                 seed,
             })

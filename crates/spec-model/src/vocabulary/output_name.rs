@@ -23,6 +23,7 @@ pub enum OutputName {
     VoteCounted,
     QuorumReached,
     BallotsClosed,
+    BallotForgotten,
     WatermarkMeasured,
     ClaimExamined,
     BallotShown,
@@ -39,6 +40,7 @@ impl OutputName {
             (OutputName::VoteCounted, "VoteCounted"),
             (OutputName::QuorumReached, "QuorumReached"),
             (OutputName::BallotsClosed, "BallotsClosed"),
+            (OutputName::BallotForgotten, "BallotForgotten"),
             (OutputName::WatermarkMeasured, "WatermarkMeasured"),
             (OutputName::ClaimExamined, "ClaimExamined"),
             (OutputName::BallotShown, "BallotShown"),
@@ -48,7 +50,7 @@ impl OutputName {
         ],
     };
 
-    // What the output carries (§5-§10), read from the state the command met,
+    // What the output carries (§5-§10, §13), read from the state the command met,
     // or from the one it left where the output says what the call made: a
     // vote's count and quorum, the checkpoint after it. A close names the
     // ballots it closed: those below its point in the state it met.
@@ -88,6 +90,7 @@ impl OutputName {
                 closed.sort_unstable();
                 json!({"ballots": closed.into_iter().map(View::ballot).collect::<Vec<Value>>()})
             }
+            OutputName::BallotForgotten => Value::Object(Map::new()),
             OutputName::WatermarkMeasured => {
                 json!({"position": View::number(Self::watermark(call.command))})
             }

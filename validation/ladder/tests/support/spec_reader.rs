@@ -39,6 +39,9 @@ impl SpecReader {
                     round: Self::number(&payload["before"]["round"]),
                 },
             },
+            "CloseBallot" => Command::CloseBallot {
+                ballot: Self::ballot(&payload["ballot"]),
+            },
             "MeasureWatermark" => Command::MeasureWatermark {
                 positions: payload["positions"]
                     .as_array()

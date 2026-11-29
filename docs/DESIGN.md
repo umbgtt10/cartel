@@ -1,8 +1,8 @@
 # cartel — design
 
 **Status: design settled; no implementation.**
-- The decisions are twenty-three ADRs in [`ADRs/`](ADRs/README.md), five P0, sixteen P1 and two P2, and say why.
-  All are accepted.
+- The decisions are twenty-four ADRs in [`ADRs/`](ADRs/README.md), five P0, seventeen P1 and two P2, and say why.
+  All are accepted; the newest, closing one ballot at a time (§10), awaits the owner's review.
 - What Raft and IBFT keep today is [`INVENTORY.md`](INVENTORY.md).
 - The specification will be `spec/`, at the repository root.
 - The order of building, slice by slice, is [`IMPLEMENTATION-PLAN.md`](IMPLEMENTATION-PLAN.md).
@@ -122,6 +122,7 @@ Ballot, question and watermark were chosen over poll, matter and level on 2026-1
 | word | meaning |
 |---|---|
 | **close** | stop counting, and forget, every ballot before a question and round |
+| **close alone** | stop counting, and forget, one ballot; nothing of it is kept, and no point moves (§10) |
 | **close point** | the highest point closed to; below it, a ballot is refused as closed |
 | **books** | everything Cartel holds: the open ballots, their electorates, thresholds and tallies, the close point |
 | **checkpoint** | the books written out; an instance can be *restored* from one |
@@ -152,6 +153,7 @@ and the check order; this is the shape.
 | `OpenBallot { ballot, electorate, thresholds }` | `BallotOpened` |
 | `CastVote { ballot, member, choice }` | `VoteCounted { count }`, or `QuorumReached { count, thresholds, voters }` when the vote reaches a threshold |
 | `CloseBallots { before }` | `BallotsClosed { ballots }` |
+| `CloseBallot { ballot }` | `BallotForgotten` |
 | `MeasureWatermark { positions, threshold }` | `WatermarkMeasured { position }` |
 | `ExamineClaim { electorate, threshold, voters }` | `ClaimExamined { counted, outsiders, repeated, reached }` |
 | `ShowBallot { ballot }` | `BallotShown` |
@@ -166,6 +168,7 @@ Every refusal is one output carrying a specific rejection:
 | casting a vote | choice too long, below the close point, not open, not a member, already counted, an equivocation carrying the choice counted (the choice offered is the command's) |
 | showing a ballot | below the close point, not open |
 | closing | at or behind the close point, carrying it |
+| closing one ballot | below the close point, not open |
 | measuring a watermark | repeated member, threshold out of range |
 | examining a claim | empty electorate, repeated member in the electorate, threshold out of range |
 
@@ -256,3 +259,50 @@ The testing ladder holds this two ways ([`P2-ADR-TestingLadder`](ADRs/P2-ADR-Tes
    equivocation. Is that a fit, or a stretch?
 3. **A "lost" answer.** A ballot that can no longer reach a threshold, as etcd's Raft reports. Raft ignores denied
    votes today (inventory R10). Later, if a protocol asks.
+
+## 10. Settled for release 0.7.0: closing one ballot at a time
+
+**For the owner's review.** Settled 2026-11-29, released in the crate's 0.7.0 and the specification's 0.6.0;
+recorded in [`P1-ADR-ABallotClosedAloneIsForgotten`](ADRs/P1-ADR-ABallotClosedAloneIsForgotten.md).
+
+**Why.** `CloseBallots { before }` closes everything below one question and round. HoneyBadger BFT runs N binary
+agreements an epoch side by side, each advancing its own rounds, so closing one agreement's old rounds before a point
+would also close every lower agreement still running. [`IMPLEMENTATION-PLAN.md`](IMPLEMENTATION-PLAN.md) §4 held the
+answer for when a protocol asked: closing one ballot at a time, for protocols that decide out of order.
+
+**What.** One command, one output, no rejection of its own:
+
+| command | rows, in order | output |
+|---|---|---|
+| `CloseBallot { ballot }` | `ballot-closed`, below the close point; `ballot-not-open`; `ballot-forgotten` | `BallotForgotten` |
+
+The ballot's record is forgotten. Every other ballot is left as it was, the close point does not move, and the
+ballot's room under the `open_ballots` bound is free again.
+
+**What Cartel remembers of it: nothing.** That was the decision to weigh, every byte counting on a microcontroller:
+
+| option | what it costs | taken |
+|---|---|---|
+| forget it: the close point is the only memory of closing | nothing; above the point a vote is refused as not open, and an opening counts it afresh | yes |
+| a tombstone per ballot closed alone, until the point passes it | an entry for every round every question ran: unbounded, or, counted under `open_ballots`, a bound sized for every round instead of about 2N | no |
+| a close point per question | a map growing with the questions, a checkpoint field, and no way to close one phase or a question's last round | no |
+| an optional field on `CloseBallots` | the same as a close point per question, and one command answering two shapes | no |
+
+Forgetting is safe for the reason a restart is (§8): a ballot opened again is counted afresh, a quorum it reaches is
+of votes its members cast in it, and only a member that voted two choices can be counted for both. What it costs is
+observability: until the close point passes a ballot closed alone, a late vote for it reads as not open rather than
+as closed. Which ballots it closed alone, and whether to open one again, is the protocol's; it knows each question's
+current round.
+
+**The name.** The command is `CloseBallot`, as
+[`P1-ADR-ABallotIsAQuestionARoundAndAPhase`](ADRs/P1-ADR-ABallotIsAQuestionARoundAndAPhase.md) named it beforehand.
+The output is `BallotForgotten`, not `BallotClosed`: that is the rejection a ballot below the close point meets, and
+a ballot closed alone is not closed in that sense. `BallotsClosed { ballots }` with the one ballot was set aside: the
+output would repeat what the command carried.
+
+**For HoneyBadger.** A ballot per value, the value in the phase; when an agreement moves to its next round, its
+round's two ballots are closed alone; at the epoch's end one `CloseBallots` before the next epoch's first question
+lets go of the rest. `open_ballots` is sized at about 2N.
+
+**Open for the owner:** whether a ballot closed alone should be remembered after all, at a cost in memory the
+protocol sizes, and whether `BallotForgotten` is the word.

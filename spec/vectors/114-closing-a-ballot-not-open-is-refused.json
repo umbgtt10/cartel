@@ -1,0 +1,123 @@
+{
+  "description": "Closing one ballot that is not open is refused as not open: before it opens, in another phase of its round, and once it is closed already.",
+  "rows": [
+    "ballot-not-open",
+    "ballot-opened",
+    "ballot-forgotten"
+  ],
+  "origin": {
+    "Fresh": {
+      "instance": {
+        "node": "1",
+        "incarnation": "1"
+      }
+    }
+  },
+  "steps": [
+    {
+      "command": {
+        "CloseBallot": {
+          "ballot": {
+            "question": "1",
+            "round": "0",
+            "phase": "0"
+          }
+        }
+      },
+      "receipt": {
+        "number": "1",
+        "output": {
+          "CommandRejected": {
+            "BallotNotOpen": {}
+          }
+        }
+      }
+    },
+    {
+      "command": {
+        "OpenBallot": {
+          "ballot": {
+            "question": "1",
+            "round": "0",
+            "phase": "0"
+          },
+          "electorate": [
+            "1"
+          ],
+          "thresholds": [
+            "1"
+          ]
+        }
+      },
+      "receipt": {
+        "number": "2",
+        "output": {
+          "BallotOpened": {}
+        }
+      }
+    },
+    {
+      "command": {
+        "CloseBallot": {
+          "ballot": {
+            "question": "1",
+            "round": "0",
+            "phase": "1"
+          }
+        }
+      },
+      "receipt": {
+        "number": "3",
+        "output": {
+          "CommandRejected": {
+            "BallotNotOpen": {}
+          }
+        }
+      }
+    },
+    {
+      "command": {
+        "CloseBallot": {
+          "ballot": {
+            "question": "1",
+            "round": "0",
+            "phase": "0"
+          }
+        }
+      },
+      "receipt": {
+        "number": "4",
+        "output": {
+          "BallotForgotten": {}
+        }
+      }
+    },
+    {
+      "command": {
+        "CloseBallot": {
+          "ballot": {
+            "question": "1",
+            "round": "0",
+            "phase": "0"
+          }
+        }
+      },
+      "receipt": {
+        "number": "5",
+        "output": {
+          "CommandRejected": {
+            "BallotNotOpen": {}
+          }
+        }
+      }
+    }
+  ],
+  "final": {
+    "instance": {
+      "node": "1",
+      "incarnation": "1"
+    },
+    "ballots": [],
+    "next_receipt": "7"
+  }
+}
