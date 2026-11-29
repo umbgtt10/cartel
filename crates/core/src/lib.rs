@@ -103,10 +103,11 @@
 //!
 //! Cartel is one of four bookkeepers a consensus protocol orchestrates, none
 //! aware of the others: [`faction`](https://crates.io/crates/faction) keeps
-//! membership, [`beggar`](https://crates.io/crates/beggar) recovery, `notary`
-//! credentials (not yet built), and [`cartel`](https://crates.io/crates/cartel)
-//! consensus. All are `no_std`, protocol-independent and specified, each with one
-//! entry point and an observer.
+//! membership, [`beggar`](https://crates.io/crates/beggar) recovery,
+//! [`padrino`](https://crates.io/crates/padrino) credentials, and
+//! [`cartel`](https://crates.io/crates/cartel) consensus. All are `no_std`,
+//! protocol-independent and specified, each with one entry point and an
+//! observer.
 //! Like beggar, cartel is a registry, not a state machine: every output is a
 //! function of the command and the record of the ballot it addresses.
 //!

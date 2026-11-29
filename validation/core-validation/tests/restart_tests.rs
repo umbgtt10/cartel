@@ -10,10 +10,13 @@ use cartel_core_validation::cluster_invariants::ClusterInvariants;
 use cartel_core_validation::cluster_setup::ClusterSetup;
 use cartel_core_validation::cluster_simulation::ClusterSimulation;
 use cartel_core_validation::fault_policy::FaultPolicy;
+use proptest::prelude::ProptestConfig;
 use proptest::prelude::any;
 use proptest::proptest;
 
 proptest! {
+    #![proptest_config(ProptestConfig { failure_persistence: None, ..ProptestConfig::default() })]
+
     #[test]
     fn run_of_any_cluster_with_crashes_keeps_every_invariant(
         members in 4..=8_u64,

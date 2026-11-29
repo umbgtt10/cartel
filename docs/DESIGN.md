@@ -18,7 +18,7 @@ another, and none knows which protocol drives it:
 |---|---|
 | faction | membership |
 | beggar | recovery |
-| notary | credentials |
+| padrino | credentials |
 | cartel | consensus |
 
 **Cartel keeps the books on votes:**

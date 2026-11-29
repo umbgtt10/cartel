@@ -19,6 +19,7 @@ use cartel::fresh::Fresh;
 use cartel::instance_id::InstanceId;
 use cartel::no_op_observer::NoOpObserver;
 use cartel::origin::Origin;
+use proptest::prelude::ProptestConfig;
 use proptest::proptest;
 use serde_json::Value;
 use serde_json::json;
@@ -49,6 +50,8 @@ fn logged(origin: Origin, commands: &[Command]) -> Vec<Value> {
 }
 
 proptest! {
+    #![proptest_config(ProptestConfig { failure_persistence: None, ..ProptestConfig::default() })]
+
     #[test]
     fn replay_of_a_log_of_any_sequence_rebuilds_every_receipt(commands in RandomCommands::sequence()) {
         // Arrange

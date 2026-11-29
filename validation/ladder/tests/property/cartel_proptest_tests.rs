@@ -26,6 +26,7 @@ use cartel::origin::Origin;
 use cartel::output::Output;
 use cartel::rows::closing_rows::ClosingRows;
 use proptest::collection::vec;
+use proptest::prelude::ProptestConfig;
 use proptest::prelude::any;
 use proptest::proptest;
 use std::collections::BTreeSet;
@@ -68,6 +69,8 @@ fn named(command: &Command) -> Option<Ballot> {
 }
 
 proptest! {
+    #![proptest_config(ProptestConfig { failure_persistence: None, ..ProptestConfig::default() })]
+
     #[test]
     fn process_of_any_sequence_answers_as_the_model_does(commands in RandomCommands::sequence()) {
         // Arrange
