@@ -49,7 +49,7 @@ impl ClusterSimulation {
     // The choices the members cast: what an honest member votes, and the
     // second choice of an equivocating one.
     pub fn cast() -> [Choice; 2] {
-        [Choice { bytes: vec![0xaa] }, Choice { bytes: vec![0xbb] }]
+        [Choice::new(&[0xaa]), Choice::new(&[0xbb])]
     }
 
     pub fn conduct(&self, member: u64) -> MemberConduct {

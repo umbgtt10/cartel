@@ -1,7 +1,7 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
- "$id": "urn:cartel:spec:0.7.0:schema",
- "title": "cartel 0.7.0 -- the data model",
+ "$id": "urn:cartel:spec:0.7.1:schema",
+ "title": "cartel 0.7.1 -- the data model",
  "description": "Every command, receipt, output, rejection and the checkpoint, and the forms of a conformance vector, of the decision table and of the released vectors. Normative with SPEC.md.",
  "$ref": "#/$defs/vector",
  "$defs": {

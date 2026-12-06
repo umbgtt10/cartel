@@ -24,10 +24,7 @@ fn cast_of_the_simulation_is_the_honest_choice_then_the_other() {
     let cast = ClusterSimulation::cast();
 
     // Assert
-    assert_eq!(
-        cast,
-        [Choice { bytes: vec![0xaa] }, Choice { bytes: vec![0xbb] }]
-    );
+    assert_eq!(cast, [Choice::new(&[0xaa]), Choice::new(&[0xbb])]);
 }
 
 #[test]

@@ -639,6 +639,11 @@
    "id": "128-each-ballot-shows-its-own-voters",
    "version": "0.7.0",
    "sha256": "4a65b0d673623ec0d23fc481ad119aad0657ab73ed6cef4f4d71f942ef670023"
+  },
+  {
+   "id": "129-a-choice-longer-than-a-hash-is-counted-as-any-other",
+   "version": "0.7.1",
+   "sha256": "a343f3c2229023c1c2d58c3d245b43898fb828eb6216de37ae29483d8f34769a"
   }
  ]
 }

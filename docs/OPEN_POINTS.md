@@ -66,7 +66,10 @@ The read is 58% of it, the vote's copy 15%.
    ballot keeps its own electorate and thresholds, so a node with many ballots open, as a partitioned one has, holds
    that many copies (IBFT's partition profile: run peak +12.7%). Sharing an electorate between the ballots that hold
    an identical one keeps [P1-ADR-TheElectorateTravelsWithTheBallot](ADRs/P1-ADR-TheElectorateTravelsWithTheBallot.md):
-   each ballot is still counted against the electorate it opened with.
+   each ballot is still counted against the electorate it opened with. Since 0.9.0 an open ballot keeps its
+   electorate and thresholds as lists, eight bytes a member, where a B-tree held a node of eleven for the first of
+   them: 64 bytes for seven members and one threshold, where it held 208. What a partitioned node's ballots hold falls
+   with it; sharing would take what is left.
 4. **A query for one choice's voters -- built in 0.8.0 (2026-12-06, the owner's word), decided in
    [P1-ADR-OneChoicesVotersAreAQueryOfTheirOwn](ADRs/P1-ADR-OneChoicesVotersAreAQueryOfTheirOwn.md).**
    `ShowVoters { ballot, choice }`, answered `VotersShown { voters }` through `process`, numbered and observed like

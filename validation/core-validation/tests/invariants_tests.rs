@@ -11,7 +11,7 @@ use cartel_core_validation::sighting::Sighting;
 use cartel_core_validation::violation::Violation;
 
 fn choice(byte: u8) -> Choice {
-    Choice { bytes: vec![byte] }
+    Choice::new(&[byte])
 }
 
 fn sighting(node: u64, byte: u8, threshold: u64, voters: &[u64]) -> Sighting {

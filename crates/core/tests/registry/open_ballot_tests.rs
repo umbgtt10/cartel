@@ -9,7 +9,7 @@ use cartel::rejection::Rejection;
 use cartel::votes::Votes;
 
 fn ballot() -> OpenBallot {
-    OpenBallot::new(Fixtures::set(&[1, 2, 3, 4]), Fixtures::set(&[1, 3]))
+    OpenBallot::new(&[4, 2, 1, 3], &[3, 1])
 }
 
 #[test]

@@ -117,9 +117,7 @@ impl<'a> BoundedFlood<'a> {
                 phase: 0,
             },
             member,
-            choice: Choice {
-                bytes: vec![byte; length as usize],
-            },
+            choice: Choice::new(&vec![byte; length as usize]),
         }
     }
 }

@@ -103,9 +103,7 @@ fn process_of_every_query_answers_as_the_model_does() {
                 let _ = sides.process(&Command::CastVote {
                     ballot: *ballot,
                     member: at as u64 % 2 + 1,
-                    choice: Choice {
-                        bytes: vec![at as u8],
-                    },
+                    choice: Choice::new(&[at as u8]),
                 });
             }
             let (from_crate, from_model) = sides.process(query);
@@ -151,9 +149,7 @@ fn process_of_every_show_of_voters_answers_as_the_model_does() {
             ]
             .map(|bytes| Command::ShowVoters {
                 ballot,
-                choice: Choice {
-                    bytes: bytes.to_vec(),
-                },
+                choice: Choice::new(bytes),
             })
         })
         .collect();
@@ -180,7 +176,7 @@ fn process_of_every_show_of_voters_answers_as_the_model_does() {
                         let _ = sides.process(&Command::CastVote {
                             ballot: ASKED,
                             member: *member,
-                            choice: Choice { bytes: vec![*byte] },
+                            choice: Choice::new(&[*byte]),
                         });
                     }
                 }

@@ -141,10 +141,15 @@ impl SpecWriter {
     }
 
     fn choice(choice: &Choice) -> Value {
-        Value::String(choice.bytes.iter().fold(String::new(), |mut digits, byte| {
-            write!(digits, "{byte:02x}").expect("writing to a string");
-            digits
-        }))
+        Value::String(
+            choice
+                .bytes()
+                .iter()
+                .fold(String::new(), |mut digits, byte| {
+                    write!(digits, "{byte:02x}").expect("writing to a string");
+                    digits
+                }),
+        )
     }
 
     fn number(value: u64) -> Value {

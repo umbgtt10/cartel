@@ -6,7 +6,6 @@ use cartel::choice::Choice;
 use cartel::close_point::ClosePoint;
 use cartel::instance_id::InstanceId;
 use cartel::member_position::MemberPosition;
-use std::collections::BTreeSet;
 
 // The values the unit tier builds its cases from.
 pub struct Fixtures;
@@ -21,9 +20,7 @@ impl Fixtures {
     }
 
     pub fn choice(bytes: &[u8]) -> Choice {
-        Choice {
-            bytes: bytes.to_vec(),
-        }
+        Choice::new(bytes)
     }
 
     pub fn positions(pairs: &[(u64, u64)]) -> Vec<MemberPosition> {
@@ -45,9 +42,5 @@ impl Fixtures {
             node: 2,
             incarnation: 3,
         }
-    }
-
-    pub fn set(numbers: &[u64]) -> BTreeSet<u64> {
-        numbers.iter().copied().collect()
     }
 }

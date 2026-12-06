@@ -14,7 +14,7 @@
 //! nothing and stores nothing durably: those are the protocol's.
 //!
 //! **Slices 1 to 5 are built, closing one ballot at a time and one choice's
-//! voters** -- conformant to version 0.7.0 of the specification in the
+//! voters** -- conformant to version 0.7.1 of the specification in the
 //! repository's `spec/`.
 //!
 //! # What it does
@@ -66,7 +66,7 @@
 //! let ballot = Ballot { question: 7, round: 0, phase: 0 };
 //! let _ = cartel.process(Command::OpenBallot { ballot, electorate: vec![1, 2, 3, 4], thresholds: vec![3] });
 //!
-//! let proposal = Choice { bytes: vec![0xab; 32] };
+//! let proposal = Choice::new(&[0xab; 32]);
 //! for member in [1, 2] {
 //!     let _ = cartel.process(Command::CastVote { ballot, member, choice: proposal.clone() });
 //! }
@@ -79,7 +79,7 @@
 //! );
 //!
 //! // A member voting a second choice is reported, never counted.
-//! let receipt = cartel.process(Command::CastVote { ballot, member: 1, choice: Choice { bytes: vec![0xcd; 32] } });
+//! let receipt = cartel.process(Command::CastVote { ballot, member: 1, choice: Choice::new(&[0xcd; 32]) });
 //! assert_eq!(receipt.output, Output::CommandRejected(Rejection::Equivocation { counted: proposal }));
 //!
 //! // A certificate's verified signers, examined as a claim: facts, never a verdict.
