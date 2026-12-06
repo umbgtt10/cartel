@@ -28,20 +28,49 @@ where once does; both went the same day. The last row was a throwaway prototype:
 choice's voters by reference, beside `process`, and nothing else changed. Across IBFT's other profiles the same:
 +28% to +38% allocations as things stand, +15% to +20% with a borrowing read.
 
+**Measured again, line by line (2026-12-06).** A heap profiler (dhat) over the same load, a hundred blocks on seven
+nodes, once IBFT's last copies of its own had gone (`etheram-ibft` f6f29c0b: a vote copied whole
+for a second try only a ballot's first vote needs, and a choice made only to compare with). Cartel makes 57,186 of the
+run's 145,702 allocations, 39%; IBFT's side 8% more, the commands it hands Cartel. What Cartel allocates, by the
+line that does it:
+
+| what | allocations | how many |
+|---|---|---|
+| `ShowBallot`'s record: the electorate, the thresholds, the tally, and each choice and its voters | 33,060 | five a read, 6,612 reads |
+| `process` copying a vote's choice | 8,712 | one a vote processed: 7,312 votes, 1,400 tried again once their ballot opened |
+| opening a ballot: its electorate and thresholds kept, and the repeats looked for in each | 8,400 | six a ballot, 1,400 ballots |
+| counting: a ballot's first choice and voter, and the quorum's answer when reached | 5,600 | four a ballot |
+| `ListBallots` | 1,400 | one a clearing |
+
+The read is 58% of it, the vote's copy 15%.
+
 **What would answer it, and what each would change:**
 
 1. **A read that borrows the books** -- one choice's voters, or its count, by reference, outside `process`. It takes
    about half of what remains. It is a call that is neither numbered nor observed: it amends
    `P1-ADR-OneEntryPointOneOutput` and `P1-ADR-EveryCallIsObserved`, and the specification with them. Replay is
-   untouched, since a read changes nothing in the books, but the log no longer shows what was asked.
-2. **A choice looked up by its bytes** -- the books' map keyed so that `&[u8]` finds a choice -- so a read does not
-   allocate a `Choice` to ask with, and a vote's choice is not cloned on its way in (`process` clones it today). It
-   changes no decision: a choice stays opaque bytes, compared byte by byte
-   ([P1-ADR-AChoiceIsOpaqueBytes](ADRs/P1-ADR-AChoiceIsOpaqueBytes.md)).
+   untouched, since a read changes nothing in the books, but the log no longer shows what was asked. A caller whose
+   own port hands the voters out as a list still makes that list: in IBFT's use, one allocation a read where
+   `ShowBallot` makes five -- of the 33,060, 26,448 go.
+2. **A vote's choice not copied on its way in.** `process` copies every vote's choice to hand it to the books, which
+   keep it as the tally's key. Handed by reference, the ballot looks the choice up in the tally as it is keyed today
+   and copies it only when the choice is new to the ballot. In IBFT's use, where a ballot's votes are for one block,
+   that is a copy a ballot rather than a vote processed: 8,712 to about 1,400. It changes no decision and no output:
+   a choice stays opaque bytes, compared byte by byte
+   ([P1-ADR-AChoiceIsOpaqueBytes](ADRs/P1-ADR-AChoiceIsOpaqueBytes.md)). The tally keyed so that `&[u8]` finds a
+   choice is needed only by a read asked with bytes, as 1's would be.
 3. **For the peak** -- untouched by both above, since it is what the books hold, not what a read copies: each open
    ballot keeps its own electorate and thresholds, so a node with many ballots open, as a partitioned one has, holds
    that many copies (IBFT's partition profile: run peak +12.7%). Sharing an electorate between the ballots that hold
    an identical one keeps [P1-ADR-TheElectorateTravelsWithTheBallot](ADRs/P1-ADR-TheElectorateTravelsWithTheBallot.md):
    each ballot is still counted against the electorate it opened with.
+4. **A query for one choice's voters** -- `ShowVoters { ballot, choice }`, say, answered `VotersShown { voters }`
+   through `process`, numbered and observed like every other call. Both ADRs stand, and the log still shows what was
+   asked. It is a specification change, but an addition, with nothing amended: a command, its rows -- a ballot closed
+   or not open as `ShowBallot`'s, a choice too long as `CastVote`'s --, its vectors and the model's rule; `ShowBallot`
+   stays as it is. In IBFT's use a read makes two allocations, the voters' list and the choice the command carries,
+   where `ShowBallot` makes five and 1 would make one: of the 33,060, 19,836 go. A form answering the count alone
+   would make none, for a caller that needs no names.
 
-The owner's to decide: 1 is a specification change, 2 and 3 are not.
+The owner's to decide: 1 and 4 are specification changes -- 4 an addition both ADRs keep, 1 an amendment of them; 2
+and 3 are not.
