@@ -330,8 +330,9 @@ checked as every command's is. No choice longer than the bound is ever counted.
 
 ## 15. Not yet
 
-The order of building is [`IMPLEMENTATION-PLAN.md`](../docs/IMPLEMENTATION-PLAN.md). Every slice it plans is in
-0.5.0; 0.6.0 adds closing one ballot at a time, and 0.7.0 one choice's voters. Each later version only adds.
+Every slice the implementation plan set, retired since, is in 0.5.0; 0.6.0 adds closing one ballot at a time, and
+0.7.0 one choice's voters. Each later version only adds
+([`P1-ADR-EverySliceOnlyAdds`](../docs/ADRs/P1-ADR-EverySliceOnlyAdds.md)).
 
 **Later, when a protocol asks:**
 - restoring an instance from a checkpoint, under a new incarnation;

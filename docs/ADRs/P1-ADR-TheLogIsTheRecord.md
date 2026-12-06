@@ -59,7 +59,7 @@ first receipt is number 1. The instance id, a node and an incarnation, tells two
 would mint names again. Cartel mints no names, so a restored instance can serve: a protocol that keeps its books
 across a restart, rather than lose a round, restores them. Neither Raft nor IBFT does today; IBFT gave its
 volatile snapshot up (D20, D21) and starts from its hard state alone, so restoring waits until a protocol asks
-([`../IMPLEMENTATION-PLAN.md`](../IMPLEMENTATION-PLAN.md) §4).
+(the README's [roadmap](../../README.md#roadmap)).
 - **A restart** restores into a new incarnation, so its receipts are told apart from those before the crash.
 - **A replay** restores under the same one.
 

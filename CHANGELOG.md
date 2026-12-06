@@ -5,6 +5,12 @@ version it conforms to. The first release is 0.2.0: 0.1.0 on crates.io is the na
 
 ## [Unreleased]
 
+#### Changed
+- The implementation plan retired at the owner's word, every slice built: its additivity rules and each slice's
+  routine are `P1-ADR-EverySliceOnlyAdds`; what waits until a protocol asks is the README's roadmap; the rest of
+  IBFT's integration is IBFT's parity plan's part 4; the plan is in `docs/history/`. The README's roadmap names one
+  choice's voters, 0.8.0's. No code changed.
+
 ## [0.8.0] — 2026-12-06
 
 ### Published on crates.io

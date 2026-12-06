@@ -85,5 +85,5 @@ Cartel never:
    the protocol asks for. Cartel doesn't infer it from either protocol's shape.
 7. **IBFT no longer restores its votes** (I17). Chunk 2 of its mutants plan stopped writing the volatile snapshot
    (D20) and starts a node from genesis or its hard state alone (D21), as Raft does. IBFT was the protocol restore
-   was planned for, so it has left Cartel's slices for the plan's "later, when a protocol asks"
-   ([`IMPLEMENTATION-PLAN.md`](IMPLEMENTATION-PLAN.md) §4).
+   was planned for, so it has left Cartel's slices for "later, when a protocol asks" (the README's
+   [roadmap](../README.md#roadmap)).
