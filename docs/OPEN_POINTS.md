@@ -54,7 +54,7 @@ The read is 58% of it, the vote's copy 15%.
    shows what was asked. A caller whose own port hands the voters out as a list still makes that list: in IBFT's
    use, one allocation a read where `ShowBallot` makes five -- of the 33,060, 26,448 go. With 4 built, what it would
    add is one allocation a read, 6,612, for the two ADRs.
-2. **A vote's choice not copied on its way in -- built (2026-12-06, the owner's word; see the changelog).**
+2. **A vote's choice not copied on its way in -- built in 0.8.0 (2026-12-06, the owner's word).**
    `process` copied every vote's choice to hand it to the books, which keep it as the tally's key. Handed by
    reference, the ballot looks the choice up in the tally as it is keyed today and copies it only when the choice is
    new to the ballot. In IBFT's use, where a ballot's votes are for one block, that is a copy a ballot rather than a
@@ -67,7 +67,7 @@ The read is 58% of it, the vote's copy 15%.
    that many copies (IBFT's partition profile: run peak +12.7%). Sharing an electorate between the ballots that hold
    an identical one keeps [P1-ADR-TheElectorateTravelsWithTheBallot](ADRs/P1-ADR-TheElectorateTravelsWithTheBallot.md):
    each ballot is still counted against the electorate it opened with.
-4. **A query for one choice's voters -- built (2026-12-06, the owner's word; see the changelog), decided in
+4. **A query for one choice's voters -- built in 0.8.0 (2026-12-06, the owner's word), decided in
    [P1-ADR-OneChoicesVotersAreAQueryOfTheirOwn](ADRs/P1-ADR-OneChoicesVotersAreAQueryOfTheirOwn.md).**
    `ShowVoters { ballot, choice }`, answered `VotersShown { voters }` through `process`, numbered and observed like
    every other call: the specification's 0.7.0, an addition with nothing amended, `ShowBallot` as it was. Both ADRs
