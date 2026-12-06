@@ -27,6 +27,7 @@ pub enum OutputName {
     WatermarkMeasured,
     ClaimExamined,
     BallotShown,
+    VotersShown,
     BallotsListed,
     BooksShown,
     CommandRejected,
@@ -44,13 +45,14 @@ impl OutputName {
             (OutputName::WatermarkMeasured, "WatermarkMeasured"),
             (OutputName::ClaimExamined, "ClaimExamined"),
             (OutputName::BallotShown, "BallotShown"),
+            (OutputName::VotersShown, "VotersShown"),
             (OutputName::BallotsListed, "BallotsListed"),
             (OutputName::BooksShown, "BooksShown"),
             (OutputName::CommandRejected, "CommandRejected"),
         ],
     };
 
-    // What the output carries (§5-§10, §13), read from the state the command met,
+    // What the output carries (§5-§10, §13, §14), read from the state the command met,
     // or from the one it left where the output says what the call made: a
     // vote's count and quorum, the checkpoint after it. A close names the
     // ballots it closed: those below its point in the state it met.
@@ -97,6 +99,11 @@ impl OutputName {
             OutputName::ClaimExamined => Self::claim(call.command),
             OutputName::BallotShown => {
                 json!({"record": View::record(Lookup::named(call.before, call.command))})
+            }
+            OutputName::VotersShown => {
+                let ballot = Lookup::named(call.before, call.command);
+                let choice = call.command.choice.as_ref().expect("a choice");
+                json!({"voters": View::numbers(&Lookup::voters(ballot, choice))})
             }
             OutputName::BallotsListed => json!({"ballots": View::ballots(call.before)}),
             OutputName::BooksShown => json!({"checkpoint": View::checkpoint(call.after)}),

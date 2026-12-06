@@ -604,6 +604,41 @@
    "id": "121-closing-one-ballot-at-the-top-of-u64",
    "version": "0.6.0",
    "sha256": "df50e3aa89e2bdd4f956187e3e37f0d0a33baa29477a38f0263b346524037d5a"
+  },
+  {
+   "id": "122-show-the-voters-of-one-choice",
+   "version": "0.7.0",
+   "sha256": "8694c3b34ad833f5340beab7f40c2b3b812180ccb98b0276756736a6a5bd8ed9"
+  },
+  {
+   "id": "123-a-choice-no-one-voted-for-has-no-voters",
+   "version": "0.7.0",
+   "sha256": "a0443a86e356fa58c9fc553d3078441f25db711a8d5b6fe2f1968ec6fc1eed44"
+  },
+  {
+   "id": "124-showing-the-voters-of-a-ballot-not-open-is-refused",
+   "version": "0.7.0",
+   "sha256": "28061470d5437f54129853163ee1799e05bb0f422a32b70e6008b9d0b796c73c"
+  },
+  {
+   "id": "125-showing-voters-below-the-point-is-refused-as-closed",
+   "version": "0.7.0",
+   "sha256": "dbeb8173cf92f1fff2898c31031565829669e20c1c0de7ace5d67eb6c949a169"
+  },
+  {
+   "id": "126-a-choice-too-long-is-refused-before-the-books-are-read",
+   "version": "0.7.0",
+   "sha256": "11a75c2f588ec8f15fd1b221e43f298625b81ce5559f5cc30b5ef47e44a268f8"
+  },
+  {
+   "id": "127-the-voters-shown-are-those-counted",
+   "version": "0.7.0",
+   "sha256": "8235d4b28ca86db404889bbc5f45e4cbfe0481aab01632f6bfbe455d56e43722"
+  },
+  {
+   "id": "128-each-ballot-shows-its-own-voters",
+   "version": "0.7.0",
+   "sha256": "4a65b0d673623ec0d23fc481ad119aad0657ab73ed6cef4f4d71f942ef670023"
   }
  ]
 }

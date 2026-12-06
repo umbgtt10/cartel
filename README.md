@@ -12,9 +12,9 @@ consensus exists to survive.
 `cartel` takes the counting out: a **formally specified registry** that keeps the books on votes and decides
 nothing, every line of it reached by the specification's conformance vectors alone.
 
-**Slices 1 to 5 of five are built** (2026-11-16) -- ballots, closing, the watermark, the bounds and claims -- and
-closing one ballot at a time (2026-11-29), conformant to version 0.6.0 of the specification in
-[`spec/`](spec/SPEC.md). Version 0.7.0 is on [crates.io](https://crates.io/crates/cartel).
+**Slices 1 to 5 of five are built** (2026-11-16) -- ballots, closing, the watermark, the bounds and claims --,
+closing one ballot at a time (2026-11-29) and one choice's voters (2026-12-06), conformant to version 0.7.0 of the
+specification in [`spec/`](spec/SPEC.md). Version 0.8.0 is on [crates.io](https://crates.io/crates/cartel).
 
 ---
 
@@ -42,7 +42,7 @@ quorum means. The caller owns all of that. `cartel` owns the books.
 
 - **Deterministic** — every output is a function of the command and the books it meets. The same calls always
   give the same receipts.
-- **Specified** — a normative, language-independent specification: prose, a JSON Schema, a decision table and 121
+- **Specified** — a normative, language-independent specification: prose, a JSON Schema, a decision table and 128
   conformance vectors. The crate is one implementation; an independent model of the specification is another.
 - **Verifiable** — every command in every situation is checked against the model over small electorates, and the
   invariants after every call over random sequences. The vectors exercise every row of the decision table, and every
@@ -79,6 +79,7 @@ Nine commands, one entry point, `process(command) -> receipt`:
 | `MeasureWatermark { positions, threshold }` | `WatermarkMeasured { position }` | The highest position at least `threshold` members have reached |
 | `ExamineClaim { electorate, threshold, voters }` | `ClaimExamined { counted, outsiders, repeated, reached }` | Examine a quorum the protocol did not count |
 | `ShowBallot { ballot }` | `BallotShown` | One ballot's record |
+| `ShowVoters { ballot, choice }` | `VotersShown { voters }` | One choice's voters, and nothing else of the ballot |
 | `ListBallots` | `BallotsListed` | The open ballots |
 | `ShowBooks` | `BooksShown` | The checkpoint: the whole books |
 
@@ -92,6 +93,10 @@ A member is a voter of at most one choice in a ballot. A vote reaching one of th
 `QuorumReached`, naming the quorum's voters, once, for that choice. A member voting a second choice is an
 **equivocation**: refused, the choice already counted named beside the one offered. What to do with an equivocator
 is the protocol's.
+
+A protocol that needs one choice's voters later -- whether they reach its quorum, or who they are, to name them in a
+certificate -- asks for them alone, from 0.8.0: `ShowVoters` answers that choice's voters and nothing else of the
+ballot, so a read that comes with every vote costs one list, not the ballot's whole record.
 
 ### Closing
 
@@ -151,7 +156,7 @@ HoneyBadger BFT runs N binary agreements an epoch, each in rounds of its own. A 
 
 ```toml
 [dependencies]
-cartel = "0.7"
+cartel = "0.8"
 ```
 
 ```rust
@@ -215,12 +220,12 @@ The caller owns the protocol. `cartel` owns the books.
 
 | Package | What it tests | Tests |
 |---|---|---|
-| [`spec/`](./spec/SPEC.md) | The normative specification: a decision table of 25 rows and 121 conformance vectors, each receipt written by hand | — |
-| `crates/spec-model/` | The specification's independent model: its decision table read and interpreted, depending on nothing of the crate | 105 |
-| `crates/core/` unit tests | Each type and each row in isolation, and the front page's and the README's examples | 73 |
-| `validation/ladder/` | Conformance to the specification, of the model and then of the crate; every command in every situation over small electorates and bounds, against the model; properties over random command sequences, the crate against the model among them; logs replayed | 37 |
+| [`spec/`](./spec/SPEC.md) | The normative specification: a decision table of 26 rows and 128 conformance vectors, each receipt written by hand | — |
+| `crates/spec-model/` | The specification's independent model: its decision table read and interpreted, depending on nothing of the crate | 109 |
+| `crates/core/` unit tests | Each type and each row in isolation, and the front page's and the README's examples | 81 |
+| `validation/ladder/` | Conformance to the specification, of the model and then of the crate; every command in every situation over small electorates and bounds, against the model; properties over random command sequences, the crate against the model among them; logs replayed | 38 |
 | `validation/core-validation/` | A seeded cluster simulation: honest, crashed and equivocating members, votes lost, duplicated and reordered, nodes restarting or closing the ballot alone and opening it again, and quorum intersection checked across them | 19 |
-| `validation/memory/` | A counting allocator: the books holding what their votes need and nothing for refusals and queries, nothing after a drop, no more than they hold full when flooded beyond their bounds, and no more after a hundred rounds of ballots closed one at a time than after one | 14 |
+| `validation/memory/` | A counting allocator: the books holding what their votes need and nothing for refusals and queries, nothing after a drop, no more than they hold full when flooded beyond their bounds, no more after a hundred rounds of ballots closed one at a time than after one, nothing copied for a vote whose choice its ballot already counts, and a read of one choice's voters making their list alone | 18 |
 
 ---
 
@@ -229,13 +234,13 @@ The caller owns the protocol. `cartel` owns the books.
 | Metric | Value |
 |---|---|
 | Core productive LOC | ~710 |
-| Specification | [`spec/`](./spec/SPEC.md) 0.6.0 — its independent model and the crate answer all 121 vectors as written |
-| Total tests | 248 |
+| Specification | [`spec/`](./spec/SPEC.md) 0.7.0 — its independent model and the crate answer all 128 vectors as written |
+| Total tests | 265 |
 | Code coverage (productive) | 100%, over every tier and over the conformance tier alone |
 | Crappy functions (CRAP score) | 0 |
 | Unsafe code | 0 — enforced by `#![forbid(unsafe_code)]` |
 | `no_std` | Verified on `thumbv7em-none-eabihf` |
-| Published | [crates.io](https://crates.io/crates/cartel) 0.7.0 |
+| Published | [crates.io](https://crates.io/crates/cartel) 0.8.0 |
 
 ---
 

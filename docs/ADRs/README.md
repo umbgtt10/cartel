@@ -36,6 +36,7 @@ questions. [`../INVENTORY.md`](../INVENTORY.md) is what Raft and IBFT keep today
 | [P1-ADR-TheWatermarkIsMeasuredNotKept](P1-ADR-TheWatermarkIsMeasuredNotKept.md) | Accepted | The highest position at least a threshold of members have reached, from positions given per member; none kept. |
 | [P1-ADR-ClosingIsExplicitAndRemembered](P1-ADR-ClosingIsExplicitAndRemembered.md) | Accepted | The protocol closes every ballot before a point; below it, refused as closed, not as unknown. |
 | [P1-ADR-ABallotClosedAloneIsForgotten](P1-ADR-ABallotClosedAloneIsForgotten.md) | Accepted, for the owner's review | A protocol deciding out of order closes one ballot alone; it is forgotten, no point moves, and nothing of it is kept. |
+| [P1-ADR-OneChoicesVotersAreAQueryOfTheirOwn](P1-ADR-OneChoicesVotersAreAQueryOfTheirOwn.md) | Accepted, the owner's word | A protocol needing one choice's voters asks for them alone: a query, numbered and observed, not the ballot's whole record. |
 | [P1-ADR-TheQuorumShapeIsLeftOpen](P1-ADR-TheQuorumShapeIsLeftOpen.md) | Accepted | Weights, joint consensus and federated quorums later; four guards keep the door open. |
 | [P2-ADR-TestingLadder](P2-ADR-TestingLadder.md) | Accepted | Seven tiers — unit, conformance, exhaustive matrix, property, cluster simulation, replay, memory. |
 | [P2-ADR-WorkspaceLaidOutByRole](P2-ADR-WorkspaceLaidOutByRole.md) | Accepted | `spec/`, `crates/`, `validation/`, `xtask/`, as beggar and faction. |

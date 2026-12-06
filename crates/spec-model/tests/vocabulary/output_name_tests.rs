@@ -272,6 +272,51 @@ fn encoded_of_vote_counted_is_the_choice_s_count_with_the_vote() {
 }
 
 #[test]
+fn encoded_of_voters_shown_is_the_choice_s_voters_in_ascending_order() {
+    // Arrange
+    let command = Commands::show_voters(States::key(1, 0, 0), &[0xaa]);
+    let state = States::holding(vec![States::ballot(
+        States::key(1, 0, 0),
+        &[1, 2, 3, 4],
+        &[3],
+        &[(3, &[0xaa]), (2, &[0xbb]), (1, &[0xaa])],
+    )]);
+
+    // Act
+    let output = OutputName::VotersShown.encoded(
+        None,
+        &Call {
+            command: &command,
+            before: &state,
+            after: &state,
+        },
+    );
+
+    // Assert
+    assert_eq!(output, json!({"VotersShown": {"voters": ["1", "3"]}}));
+}
+
+#[test]
+fn encoded_of_voters_shown_of_a_choice_no_member_voted_for_is_none() {
+    // Arrange
+    let command = Commands::show_voters(States::key(1, 0, 0), &[0xcc]);
+    let state = before();
+
+    // Act
+    let output = OutputName::VotersShown.encoded(
+        None,
+        &Call {
+            command: &command,
+            before: &state,
+            after: &state,
+        },
+    );
+
+    // Assert
+    assert_eq!(output, json!({"VotersShown": {"voters": []}}));
+}
+
+#[test]
 fn encoded_of_watermark_measured_is_the_highest_position_the_threshold_s_members_reached() {
     // Arrange
     let command = Commands::measure(&[(1, 10), (2, 8), (3, 8), (4, 3), (5, 1)], 3);

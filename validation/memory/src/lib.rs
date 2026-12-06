@@ -4,9 +4,9 @@
 //! The testing ladder's memory tier: a counting allocator, measured where the
 //! allocator sees every `Layout` rather than where the books believe they
 //! are, and what it measures -- a run of ballots one after another, an
-//! instance filled to its bounds and flooded beyond them, and questions
-//! counted side by side, their ballots closed one at a time. Not
-//! published: it exists for its tests.
+//! instance filled to its bounds and flooded beyond them, questions counted
+//! side by side, their ballots closed one at a time, and one vote and one read
+//! alone. Not published: it exists for its tests.
 
 pub mod allocation_counter;
 pub mod ballot_sequence;
@@ -15,3 +15,5 @@ pub mod counting_allocator;
 pub mod flood_profile;
 pub mod memory_profile;
 pub mod side_by_side_questions;
+pub mod single_read;
+pub mod single_vote;

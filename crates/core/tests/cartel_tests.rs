@@ -216,6 +216,39 @@ fn process_of_a_refused_command_answers_its_rejection_and_changes_nothing() {
 }
 
 #[test]
+fn process_of_a_show_of_voters_answers_that_choice_s_voters_and_changes_nothing() {
+    // Arrange
+    let mut cartel = fresh();
+    let _ = cartel.process(open((1, 0, 0), &[1, 2, 3], &[3]));
+    let _ = cartel.process(vote(3, &[0xaa]));
+    let _ = cartel.process(vote(2, &[0xbb]));
+    let _ = cartel.process(vote(1, &[0xaa]));
+    let before = cartel.process(Command::ShowBooks).output;
+
+    // Act
+    let receipt = cartel.process(Command::ShowVoters {
+        ballot: Fixtures::ballot(1, 0, 0),
+        choice: Fixtures::choice(&[0xaa]),
+    });
+
+    // Assert
+    assert_eq!(
+        receipt,
+        Receipt {
+            number: 6,
+            output: Output::VotersShown { voters: vec![1, 3] },
+        }
+    );
+    let Output::BooksShown(after) = cartel.process(Command::ShowBooks).output else {
+        panic!("the books shown");
+    };
+    let Output::BooksShown(before) = before else {
+        panic!("the books shown");
+    };
+    assert_eq!(after.ballots, before.ballots);
+}
+
+#[test]
 fn process_of_a_vote_that_reaches_a_threshold_answers_the_quorum() {
     // Arrange
     let mut cartel = fresh();

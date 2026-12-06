@@ -10,6 +10,7 @@ use crate::votes::Votes;
 use alloc::collections::BTreeMap;
 use alloc::collections::BTreeSet;
 use alloc::vec;
+use alloc::vec::Vec;
 
 // One open ballot's books: who may vote, the thresholds, and each choice's
 // voters. A member is a voter of at most one choice: the rows a vote meets,
@@ -31,9 +32,13 @@ impl OpenBallot {
 
     // A vote counted: the choice's count with it, and the quorum when the
     // count is one of the thresholds. A vote raises the count by one, so it
-    // reaches at most one.
-    pub fn count(&mut self, member: u64, choice: Choice) -> Output {
-        let voters = self.tally.entry(choice).or_default();
+    // reaches at most one. The choice is copied into the tally only when the
+    // ballot counts it for the first time; after that it is found there.
+    pub fn count(&mut self, member: u64, choice: &Choice) -> Output {
+        let voters = match self.tally.get_mut(choice) {
+            Some(voters) => voters,
+            None => self.tally.entry(choice.clone()).or_default(),
+        };
         voters.insert(member);
         let count = voters.len() as u64;
         if self.thresholds.contains(&count) {
@@ -88,5 +93,14 @@ impl OpenBallot {
             }),
             None => None,
         }
+    }
+
+    // A choice's voters in ascending order: none for a choice no member voted
+    // for, which the tally does not hold.
+    pub fn voters(&self, choice: &Choice) -> Vec<u64> {
+        self.tally
+            .get(choice)
+            .map(|voters| voters.iter().copied().collect())
+            .unwrap_or_default()
     }
 }

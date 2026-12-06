@@ -1,0 +1,212 @@
+{
+  "description": "Under a choice bound, a choice longer than it is refused before the books are read: whether the ballot is below the close point, not open, or open; a choice at the bound is answered.",
+  "rows": [
+    "ballot-opened",
+    "vote-counted",
+    "ballots-closed",
+    "choice-too-long",
+    "voters-shown"
+  ],
+  "origin": {
+    "Fresh": {
+      "instance": {
+        "node": "1",
+        "incarnation": "1"
+      },
+      "bounds": {
+        "choice": "1"
+      }
+    }
+  },
+  "steps": [
+    {
+      "command": {
+        "OpenBallot": {
+          "ballot": {
+            "question": "2",
+            "round": "0",
+            "phase": "0"
+          },
+          "electorate": [
+            "1",
+            "2"
+          ],
+          "thresholds": [
+            "2"
+          ]
+        }
+      },
+      "receipt": {
+        "number": "1",
+        "output": {
+          "BallotOpened": {}
+        }
+      }
+    },
+    {
+      "command": {
+        "CastVote": {
+          "ballot": {
+            "question": "2",
+            "round": "0",
+            "phase": "0"
+          },
+          "member": "1",
+          "choice": "aa"
+        }
+      },
+      "receipt": {
+        "number": "2",
+        "output": {
+          "VoteCounted": {
+            "count": "1"
+          }
+        }
+      }
+    },
+    {
+      "command": {
+        "CloseBallots": {
+          "before": {
+            "question": "1",
+            "round": "0"
+          }
+        }
+      },
+      "receipt": {
+        "number": "3",
+        "output": {
+          "BallotsClosed": {
+            "ballots": []
+          }
+        }
+      }
+    },
+    {
+      "command": {
+        "ShowVoters": {
+          "ballot": {
+            "question": "0",
+            "round": "0",
+            "phase": "0"
+          },
+          "choice": "aabb"
+        }
+      },
+      "receipt": {
+        "number": "4",
+        "output": {
+          "CommandRejected": {
+            "ChoiceTooLong": {
+              "bound": "1"
+            }
+          }
+        }
+      }
+    },
+    {
+      "command": {
+        "ShowVoters": {
+          "ballot": {
+            "question": "3",
+            "round": "0",
+            "phase": "0"
+          },
+          "choice": "aabb"
+        }
+      },
+      "receipt": {
+        "number": "5",
+        "output": {
+          "CommandRejected": {
+            "ChoiceTooLong": {
+              "bound": "1"
+            }
+          }
+        }
+      }
+    },
+    {
+      "command": {
+        "ShowVoters": {
+          "ballot": {
+            "question": "2",
+            "round": "0",
+            "phase": "0"
+          },
+          "choice": "aabb"
+        }
+      },
+      "receipt": {
+        "number": "6",
+        "output": {
+          "CommandRejected": {
+            "ChoiceTooLong": {
+              "bound": "1"
+            }
+          }
+        }
+      }
+    },
+    {
+      "command": {
+        "ShowVoters": {
+          "ballot": {
+            "question": "2",
+            "round": "0",
+            "phase": "0"
+          },
+          "choice": "aa"
+        }
+      },
+      "receipt": {
+        "number": "7",
+        "output": {
+          "VotersShown": {
+            "voters": [
+              "1"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "final": {
+    "instance": {
+      "node": "1",
+      "incarnation": "1"
+    },
+    "bounds": {
+      "choice": "1"
+    },
+    "close_point": {
+      "question": "1",
+      "round": "0"
+    },
+    "ballots": [
+      {
+        "ballot": {
+          "question": "2",
+          "round": "0",
+          "phase": "0"
+        },
+        "electorate": [
+          "1",
+          "2"
+        ],
+        "thresholds": [
+          "2"
+        ],
+        "tally": [
+          {
+            "choice": "aa",
+            "voters": [
+              "1"
+            ]
+          }
+        ]
+      }
+    ],
+    "next_receipt": "9"
+  }
+}

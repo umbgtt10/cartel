@@ -44,7 +44,7 @@ impl Cartel {
                 ballot,
                 member,
                 choice,
-            } => self.books.cast(*ballot, *member, choice.clone()),
+            } => self.books.cast(*ballot, *member, choice),
             Command::CloseBallots { before } => self.books.close(*before),
             Command::CloseBallot { ballot } => self.books.close_alone(*ballot),
             Command::MeasureWatermark {
@@ -57,6 +57,7 @@ impl Cartel {
                 voters,
             } => ClaimRows::new(electorate, *threshold, voters).answer(),
             Command::ShowBallot { ballot } => self.books.query_rows().ballot(*ballot),
+            Command::ShowVoters { ballot, choice } => self.books.voters(*ballot, choice),
             Command::ListBallots => self.books.query_rows().ballots(),
             Command::ShowBooks => Output::BooksShown(self.books.checkpoint()),
         };

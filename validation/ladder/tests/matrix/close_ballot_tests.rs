@@ -84,6 +84,10 @@ fn probes() -> Vec<Command> {
                 opening(*ballot),
                 vote(*ballot),
                 Command::ShowBallot { ballot: *ballot },
+                Command::ShowVoters {
+                    ballot: *ballot,
+                    choice: Choice { bytes: vec![0xaa] },
+                },
                 Command::CloseBallot { ballot: *ballot },
             ]
         })

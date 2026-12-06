@@ -70,3 +70,47 @@ fn ballots_of_the_books_lists_the_open_ballots_in_canonical_order() {
         }
     );
 }
+
+#[test]
+fn voters_of_a_ballot_below_the_close_point_is_refused_as_closed() {
+    // Arrange
+    let mut books = books();
+    let _ = books.close(Fixtures::point(2, 0));
+
+    // Act
+    let output = books
+        .query_rows()
+        .voters(Fixtures::ballot(1, 0, 1), &Fixtures::choice(&[0xaa]));
+
+    // Assert
+    assert_eq!(output, Output::CommandRejected(Rejection::BallotClosed));
+}
+
+#[test]
+fn voters_of_a_ballot_not_open_is_refused() {
+    // Arrange
+    let books = books();
+
+    // Act
+    let output = books
+        .query_rows()
+        .voters(Fixtures::ballot(1, 0, 0), &Fixtures::choice(&[0xaa]));
+
+    // Assert
+    assert_eq!(output, Output::CommandRejected(Rejection::BallotNotOpen));
+}
+
+#[test]
+fn voters_of_an_open_ballot_shows_that_choice_s_voters() {
+    // Arrange
+    let mut books = books();
+    let _ = books.cast(Fixtures::ballot(2, 0, 0), 1, &Fixtures::choice(&[0xaa]));
+
+    // Act
+    let output = books
+        .query_rows()
+        .voters(Fixtures::ballot(2, 0, 0), &Fixtures::choice(&[0xaa]));
+
+    // Assert
+    assert_eq!(output, Output::VotersShown { voters: vec![1] });
+}
