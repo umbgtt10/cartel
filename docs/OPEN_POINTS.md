@@ -52,11 +52,12 @@ The read is 58% of it, the vote's copy 15%.
    untouched, since a read changes nothing in the books, but the log no longer shows what was asked. A caller whose
    own port hands the voters out as a list still makes that list: in IBFT's use, one allocation a read where
    `ShowBallot` makes five -- of the 33,060, 26,448 go.
-2. **A vote's choice not copied on its way in.** `process` copies every vote's choice to hand it to the books, which
-   keep it as the tally's key. Handed by reference, the ballot looks the choice up in the tally as it is keyed today
-   and copies it only when the choice is new to the ballot. In IBFT's use, where a ballot's votes are for one block,
-   that is a copy a ballot rather than a vote processed: 8,712 to about 1,400. It changes no decision and no output:
-   a choice stays opaque bytes, compared byte by byte
+2. **A vote's choice not copied on its way in -- built (2026-12-06, the owner's word; see the changelog).**
+   `process` copied every vote's choice to hand it to the books, which keep it as the tally's key. Handed by
+   reference, the ballot looks the choice up in the tally as it is keyed today and copies it only when the choice is
+   new to the ballot. In IBFT's use, where a ballot's votes are for one block, that is a copy a ballot rather than a
+   vote processed: measured through IBFT, 8,712 to 1,400, and the run's allocations 145,702 to 138,390. It changes
+   no decision and no output: a choice stays opaque bytes, compared byte by byte
    ([P1-ADR-AChoiceIsOpaqueBytes](ADRs/P1-ADR-AChoiceIsOpaqueBytes.md)). The tally keyed so that `&[u8]` finds a
    choice is needed only by a read asked with bytes, as 1's would be.
 3. **For the peak** -- untouched by both above, since it is what the books hold, not what a read copies: each open
@@ -72,5 +73,5 @@ The read is 58% of it, the vote's copy 15%.
    where `ShowBallot` makes five and 1 would make one: of the 33,060, 19,836 go. A form answering the count alone
    would make none, for a caller that needs no names.
 
-The owner's to decide: 1 and 4 are specification changes -- 4 an addition both ADRs keep, 1 an amendment of them; 2
-and 3 are not.
+The owner's to decide: 1 and 4 are specification changes -- 4 an addition both ADRs keep, 1 an amendment of them; 3
+is not. 2 is built.

@@ -220,7 +220,7 @@ The caller owns the protocol. `cartel` owns the books.
 | `crates/core/` unit tests | Each type and each row in isolation, and the front page's and the README's examples | 73 |
 | `validation/ladder/` | Conformance to the specification, of the model and then of the crate; every command in every situation over small electorates and bounds, against the model; properties over random command sequences, the crate against the model among them; logs replayed | 37 |
 | `validation/core-validation/` | A seeded cluster simulation: honest, crashed and equivocating members, votes lost, duplicated and reordered, nodes restarting or closing the ballot alone and opening it again, and quorum intersection checked across them | 19 |
-| `validation/memory/` | A counting allocator: the books holding what their votes need and nothing for refusals and queries, nothing after a drop, no more than they hold full when flooded beyond their bounds, and no more after a hundred rounds of ballots closed one at a time than after one | 14 |
+| `validation/memory/` | A counting allocator: the books holding what their votes need and nothing for refusals and queries, nothing after a drop, no more than they hold full when flooded beyond their bounds, no more after a hundred rounds of ballots closed one at a time than after one, and nothing copied for a vote whose choice its ballot already counts | 16 |
 
 ---
 
@@ -230,7 +230,7 @@ The caller owns the protocol. `cartel` owns the books.
 |---|---|
 | Core productive LOC | ~710 |
 | Specification | [`spec/`](./spec/SPEC.md) 0.6.0 — its independent model and the crate answer all 121 vectors as written |
-| Total tests | 248 |
+| Total tests | 250 |
 | Code coverage (productive) | 100%, over every tier and over the conformance tier alone |
 | Crappy functions (CRAP score) | 0 |
 | Unsafe code | 0 — enforced by `#![forbid(unsafe_code)]` |

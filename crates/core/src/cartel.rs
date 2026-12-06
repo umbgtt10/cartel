@@ -44,7 +44,7 @@ impl Cartel {
                 ballot,
                 member,
                 choice,
-            } => self.books.cast(*ballot, *member, choice.clone()),
+            } => self.books.cast(*ballot, *member, choice),
             Command::CloseBallots { before } => self.books.close(*before),
             Command::CloseBallot { ballot } => self.books.close_alone(*ballot),
             Command::MeasureWatermark {

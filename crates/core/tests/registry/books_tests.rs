@@ -25,14 +25,14 @@ fn cast_of_a_choice_longer_than_its_bound_is_refused_before_the_ballot() {
         books.cast(
             Fixtures::ballot(2, 0, 0),
             1,
-            Fixtures::choice(&[0xaa, 0xbb]),
+            &Fixtures::choice(&[0xaa, 0xbb]),
         ),
         books.cast(
             Fixtures::ballot(1, 0, 0),
             9,
-            Fixtures::choice(&[0xaa, 0xbb]),
+            &Fixtures::choice(&[0xaa, 0xbb]),
         ),
-        books.cast(Fixtures::ballot(1, 0, 0), 1, Fixtures::choice(&[0xaa])),
+        books.cast(Fixtures::ballot(1, 0, 0), 1, &Fixtures::choice(&[0xaa])),
     ];
 
     // Assert
@@ -59,8 +59,8 @@ fn cast_of_a_vote_below_the_close_point_is_refused_as_closed() {
 
     // Act
     let outputs = [
-        books.cast(Fixtures::ballot(1, 0, 0), 1, Fixtures::choice(&[0xaa])),
-        books.cast(Fixtures::ballot(1, 1, 0), 1, Fixtures::choice(&[0xaa])),
+        books.cast(Fixtures::ballot(1, 0, 0), 1, &Fixtures::choice(&[0xaa])),
+        books.cast(Fixtures::ballot(1, 1, 0), 1, &Fixtures::choice(&[0xaa])),
     ];
 
     // Assert
@@ -81,7 +81,7 @@ fn cast_of_a_vote_counts_it_in_that_ballot_alone() {
     let _ = books.open(Fixtures::ballot(2, 0, 0), &[1, 2], &[2]);
 
     // Act
-    let output = books.cast(Fixtures::ballot(1, 0, 0), 2, Fixtures::choice(&[0xaa]));
+    let output = books.cast(Fixtures::ballot(1, 0, 0), 2, &Fixtures::choice(&[0xaa]));
 
     // Assert
     assert_eq!(output, Output::VoteCounted { count: 1 });
@@ -95,7 +95,7 @@ fn cast_of_a_vote_in_a_ballot_not_open_is_refused() {
     let _ = books.open(Fixtures::ballot(1, 0, 0), &[1], &[1]);
 
     // Act
-    let output = books.cast(Fixtures::ballot(1, 0, 1), 9, Fixtures::choice(&[0xaa]));
+    let output = books.cast(Fixtures::ballot(1, 0, 1), 9, &Fixtures::choice(&[0xaa]));
 
     // Assert
     assert_eq!(output, Output::CommandRejected(Rejection::BallotNotOpen));
@@ -106,10 +106,10 @@ fn cast_of_a_vote_the_ballot_refuses_changes_nothing() {
     // Arrange
     let mut books = Books::new(Fixtures::instance(), Bounds::default());
     let _ = books.open(Fixtures::ballot(1, 0, 0), &[1, 2], &[2]);
-    let _ = books.cast(Fixtures::ballot(1, 0, 0), 1, Fixtures::choice(&[0xaa]));
+    let _ = books.cast(Fixtures::ballot(1, 0, 0), 1, &Fixtures::choice(&[0xaa]));
 
     // Act
-    let output = books.cast(Fixtures::ballot(1, 0, 0), 1, Fixtures::choice(&[0xaa]));
+    let output = books.cast(Fixtures::ballot(1, 0, 0), 1, &Fixtures::choice(&[0xaa]));
 
     // Assert
     assert_eq!(output, Output::CommandRejected(Rejection::AlreadyCounted));
@@ -203,7 +203,7 @@ fn close_alone_of_an_open_ballot_forgets_it_alone_and_moves_no_point() {
     ] {
         let _ = books.open(ballot, &[1, 2], &[2]);
     }
-    let _ = books.cast(Fixtures::ballot(1, 0, 0), 1, Fixtures::choice(&[0xaa]));
+    let _ = books.cast(Fixtures::ballot(1, 0, 0), 1, &Fixtures::choice(&[0xaa]));
 
     // Act
     let output = books.close_alone(Fixtures::ballot(2, 0, 0));
@@ -348,7 +348,7 @@ fn open_of_a_ballot_closed_alone_opens_it_again_with_an_empty_tally() {
     // Arrange
     let mut books = Books::new(Fixtures::instance(), Bounds::default());
     let _ = books.open(Fixtures::ballot(1, 0, 0), &[1, 2], &[2]);
-    let _ = books.cast(Fixtures::ballot(1, 0, 0), 1, Fixtures::choice(&[0xaa]));
+    let _ = books.cast(Fixtures::ballot(1, 0, 0), 1, &Fixtures::choice(&[0xaa]));
     let _ = books.close_alone(Fixtures::ballot(1, 0, 0));
 
     // Act

@@ -16,11 +16,11 @@ fn ballot() -> OpenBallot {
 fn count_of_a_vote_that_reaches_a_threshold_answers_the_quorum() {
     // Arrange
     let mut ballot = ballot();
-    let _ = ballot.count(4, Fixtures::choice(&[0xaa]));
-    let _ = ballot.count(1, Fixtures::choice(&[0xaa]));
+    let _ = ballot.count(4, &Fixtures::choice(&[0xaa]));
+    let _ = ballot.count(1, &Fixtures::choice(&[0xaa]));
 
     // Act
-    let output = ballot.count(2, Fixtures::choice(&[0xaa]));
+    let output = ballot.count(2, &Fixtures::choice(&[0xaa]));
 
     // Assert
     assert_eq!(
@@ -37,10 +37,10 @@ fn count_of_a_vote_that_reaches_a_threshold_answers_the_quorum() {
 fn count_of_a_vote_that_reaches_no_threshold_answers_the_count() {
     // Arrange
     let mut ballot = ballot();
-    let _ = ballot.count(1, Fixtures::choice(&[0xaa]));
+    let _ = ballot.count(1, &Fixtures::choice(&[0xaa]));
 
     // Act
-    let output = ballot.count(2, Fixtures::choice(&[0xaa]));
+    let output = ballot.count(2, &Fixtures::choice(&[0xaa]));
 
     // Assert
     assert_eq!(output, Output::VoteCounted { count: 2 });
@@ -50,7 +50,7 @@ fn count_of_a_vote_that_reaches_no_threshold_answers_the_count() {
 fn counted_of_a_member_is_the_choice_it_is_a_voter_of() {
     // Arrange
     let mut ballot = ballot();
-    let _ = ballot.count(2, Fixtures::choice(&[0xbb]));
+    let _ = ballot.count(2, &Fixtures::choice(&[0xbb]));
 
     // Act
     let counted = [ballot.counted(2), ballot.counted(3)];
@@ -72,9 +72,9 @@ fn is_member_of_the_electorate_s_members_alone_holds() {
 fn record_of_a_ballot_is_its_electorate_thresholds_and_tally_in_order() {
     // Arrange
     let mut ballot = ballot();
-    let _ = ballot.count(3, Fixtures::choice(&[0xff]));
-    let _ = ballot.count(2, Fixtures::choice(&[0x01, 0x00]));
-    let _ = ballot.count(1, Fixtures::choice(&[0xff]));
+    let _ = ballot.count(3, &Fixtures::choice(&[0xff]));
+    let _ = ballot.count(2, &Fixtures::choice(&[0x01, 0x00]));
+    let _ = ballot.count(1, &Fixtures::choice(&[0xff]));
 
     // Act
     let record = ballot.record(Fixtures::ballot(1, 2, 3));
@@ -104,7 +104,7 @@ fn record_of_a_ballot_is_its_electorate_thresholds_and_tally_in_order() {
 fn refusal_of_a_first_vote_by_a_member_is_none() {
     // Arrange
     let mut ballot = ballot();
-    let _ = ballot.count(1, Fixtures::choice(&[0xaa]));
+    let _ = ballot.count(1, &Fixtures::choice(&[0xaa]));
 
     // Act
     let refused = ballot.refusal(2, &Fixtures::choice(&[0xbb]));
@@ -117,7 +117,7 @@ fn refusal_of_a_first_vote_by_a_member_is_none() {
 fn refusal_of_a_vote_by_a_member_for_another_choice_is_an_equivocation() {
     // Arrange
     let mut ballot = ballot();
-    let _ = ballot.count(1, Fixtures::choice(&[0xaa]));
+    let _ = ballot.count(1, &Fixtures::choice(&[0xaa]));
 
     // Act
     let refused = ballot.refusal(1, &Fixtures::choice(&[0xbb]));
@@ -135,7 +135,7 @@ fn refusal_of_a_vote_by_a_member_for_another_choice_is_an_equivocation() {
 fn refusal_of_a_vote_by_a_member_for_its_own_choice_is_already_counted() {
     // Arrange
     let mut ballot = ballot();
-    let _ = ballot.count(1, Fixtures::choice(&[0xaa]));
+    let _ = ballot.count(1, &Fixtures::choice(&[0xaa]));
 
     // Act
     let refused = ballot.refusal(1, &Fixtures::choice(&[0xaa]));

@@ -31,9 +31,13 @@ impl OpenBallot {
 
     // A vote counted: the choice's count with it, and the quorum when the
     // count is one of the thresholds. A vote raises the count by one, so it
-    // reaches at most one.
-    pub fn count(&mut self, member: u64, choice: Choice) -> Output {
-        let voters = self.tally.entry(choice).or_default();
+    // reaches at most one. The choice is copied into the tally only when the
+    // ballot counts it for the first time; after that it is found there.
+    pub fn count(&mut self, member: u64, choice: &Choice) -> Output {
+        let voters = match self.tally.get_mut(choice) {
+            Some(voters) => voters,
+            None => self.tally.entry(choice.clone()).or_default(),
+        };
         voters.insert(member);
         let count = voters.len() as u64;
         if self.thresholds.contains(&count) {

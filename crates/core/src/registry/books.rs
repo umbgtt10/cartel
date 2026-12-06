@@ -42,8 +42,8 @@ impl Books {
     // A vote met by the rows in the matrix's order -- the choice's length, the
     // close point, the ballot, then those of the ballot itself -- and counted
     // if none refuses it.
-    pub fn cast(&mut self, ballot: Ballot, member: u64, choice: Choice) -> Output {
-        if let Some(rejection) = BoundRows::new(self.bounds).choice(&choice) {
+    pub fn cast(&mut self, ballot: Ballot, member: u64, choice: &Choice) -> Output {
+        if let Some(rejection) = BoundRows::new(self.bounds).choice(choice) {
             return Output::CommandRejected(rejection);
         }
         if ClosingRows::new(self.close_point).covers(ballot) {
@@ -52,7 +52,7 @@ impl Books {
         let Some(open) = self.ballots.get_mut(&ballot) else {
             return Output::CommandRejected(Rejection::BallotNotOpen);
         };
-        match open.refusal(member, &choice) {
+        match open.refusal(member, choice) {
             Some(rejection) => Output::CommandRejected(rejection),
             None => open.count(member, choice),
         }

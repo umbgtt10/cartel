@@ -5,6 +5,21 @@ version it conforms to. The first release is 0.2.0: 0.1.0 on crates.io is the na
 
 ## [Unreleased]
 
+A vote's choice is no longer copied on its way into the books, from the open point "Every read copies the ballot
+out", its second answer. Nothing a receipt says changes; the specification is untouched.
+
+#### Changed
+- `process` hands a vote's choice to the books by reference, and a ballot copies it into its tally only when it
+  counts that choice for the first time; a vote for a choice the ballot already counts finds it there. Measured
+  through IBFT, a hundred blocks on seven nodes: 8,712 copies of a choice to 1,400, one a ballot, and the run's
+  allocations 145,702 to 138,390 (-5.0%).
+- **Breaking, for a caller of the books themselves:** `Books::cast` and `OpenBallot::count`, in the public
+  `registry` module, take the choice as `&Choice`. A caller of `Cartel::process` is untouched.
+
+#### Added
+- The memory tier: one vote measured alone -- a vote for a choice its ballot already counts holds nothing more at
+  any moment, and a vote for a choice new to its ballot rises by what the books keep of it.
+
 ## [0.7.0] — 2026-11-29
 
 ### Published on crates.io
