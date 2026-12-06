@@ -5,8 +5,14 @@ version it conforms to. The first release is 0.2.0: 0.1.0 on crates.io is the na
 
 ## [Unreleased]
 
-The books' space, for the boards: Cartel's code and what an open ballot holds. Nothing a receipt says changes; the
-specification's 0.7.1 adds one vector and nothing else.
+## [0.9.0] — 2026-12-06
+
+### Published on crates.io
+
+The books' space, for the boards: Cartel's code and what an open ballot holds. Nothing a receipt says changes.
+Conforms to the specification's version 0.7.1; its one new vector is released beside the 128 before them, which it
+answers alike. Measured through IBFT, a hundred blocks on seven nodes: allocations 118,554 to 99,030 (-16.5%), the
+bytes held at the run's peak 754,280 to 747,632. The minor version moves for what the changes below call breaking.
 
 #### Changed
 - **Breaking:** a `Choice` holds up to 32 bytes, a hash's length, in place, and a longer one whole apart:

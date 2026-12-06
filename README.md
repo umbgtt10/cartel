@@ -14,7 +14,7 @@ nothing, every line of it reached by the specification's conformance vectors alo
 
 **Slices 1 to 5 of five are built** (2026-11-16) -- ballots, closing, the watermark, the bounds and claims --,
 closing one ballot at a time (2026-11-29) and one choice's voters (2026-12-06), conformant to version 0.7.1 of the
-specification in [`spec/`](spec/SPEC.md). Version 0.8.0 is on [crates.io](https://crates.io/crates/cartel).
+specification in [`spec/`](spec/SPEC.md). Version 0.9.0 is on [crates.io](https://crates.io/crates/cartel).
 
 ---
 
@@ -156,7 +156,7 @@ HoneyBadger BFT runs N binary agreements an epoch, each in rounds of its own. A 
 
 ```toml
 [dependencies]
-cartel = "0.8"
+cartel = "0.9"
 ```
 
 ```rust
@@ -240,7 +240,7 @@ The caller owns the protocol. `cartel` owns the books.
 | Crappy functions (CRAP score) | 0 |
 | Unsafe code | 0 — enforced by `#![forbid(unsafe_code)]` |
 | `no_std` | Verified on `thumbv7em-none-eabihf` |
-| Published | [crates.io](https://crates.io/crates/cartel) 0.8.0 |
+| Published | [crates.io](https://crates.io/crates/cartel) 0.9.0 |
 
 ---
 
