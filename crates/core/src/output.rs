@@ -34,6 +34,9 @@ pub enum Output {
         reached: bool,
     },
     BallotShown(BallotRecord),
+    VotersShown {
+        voters: Vec<u64>,
+    },
     BallotsListed {
         ballots: Vec<Ballot>,
     },

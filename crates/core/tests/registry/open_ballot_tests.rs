@@ -155,3 +155,31 @@ fn refusal_of_a_vote_by_a_non_member_is_not_a_member() {
     // Assert
     assert_eq!(refused, Some(Rejection::NotAMember));
 }
+
+#[test]
+fn voters_of_a_choice_are_its_voters_in_ascending_order() {
+    // Arrange
+    let mut ballot = ballot();
+    let _ = ballot.count(4, &Fixtures::choice(&[0xaa]));
+    let _ = ballot.count(2, &Fixtures::choice(&[0xbb]));
+    let _ = ballot.count(1, &Fixtures::choice(&[0xaa]));
+
+    // Act
+    let voters = ballot.voters(&Fixtures::choice(&[0xaa]));
+
+    // Assert
+    assert_eq!(voters, vec![1, 4]);
+}
+
+#[test]
+fn voters_of_a_choice_no_member_voted_for_are_none() {
+    // Arrange
+    let mut ballot = ballot();
+    let _ = ballot.count(1, &Fixtures::choice(&[0xaa, 0xbb]));
+
+    // Act
+    let voters = ballot.voters(&Fixtures::choice(&[0xaa]));
+
+    // Assert
+    assert_eq!(voters, Vec::<u64>::new());
+}

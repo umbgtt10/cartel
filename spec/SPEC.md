@@ -1,15 +1,15 @@
 # cartel — the specification
 
-**Version 0.6.0.** The four parts of this specification are versioned together: this prose, the data model in
+**Version 0.7.0.** The four parts of this specification are versioned together: this prose, the data model in
 [`schema.json`](schema.json), the decision table in [`matrix.json`](matrix.json) and the conformance vectors in
 [`vectors/`](vectors/). It is normative; the `cartel` crate is one implementation of it, and where the two disagree
 the specification is right ([`P0-ADR-SpecificationIsNormativeCrateIsReference`](../docs/ADRs/P0-ADR-SpecificationIsNormativeCrateIsReference.md)).
 
-**What 0.6.0 covers:** ballots, closing, the watermark, the bounds, claims and closing one ballot at a time. An
-instance, created fresh with the bounds it is given, and the observer it reports every call to; `OpenBallot`,
-`CastVote`, `CloseBallots` and `CloseBallot`; `MeasureWatermark` and `ExamineClaim`; the queries `ShowBallot`,
-`ListBallots` and `ShowBooks`, the checkpoint; each with every row it has. 0.6.0 is 0.5.0 with closing one ballot at
-a time (§13). What later versions may add is §14.
+**What 0.7.0 covers:** ballots, closing, the watermark, the bounds, claims, closing one ballot at a time and one
+choice's voters. An instance, created fresh with the bounds it is given, and the observer it reports every call to;
+`OpenBallot`, `CastVote`, `CloseBallots` and `CloseBallot`; `MeasureWatermark` and `ExamineClaim`; the queries
+`ShowBallot`, `ShowVoters`, `ListBallots` and `ShowBooks`, the checkpoint; each with every row it has. 0.7.0 is 0.6.0
+with one choice's voters (§14). What later versions may add is §15.
 
 ## 1. Conventions
 
@@ -308,10 +308,30 @@ reaches afresh is of votes its members cast in it, and only a member that voted 
 Which ballots the protocol has closed alone, and whether it opens one again, is the protocol's. Once a close moves
 the point past such a ballot, it is closed, as every ballot below the point is.
 
-## 14. Not yet
+## 14. `ShowVoters`
+
+**Carries:** `ballot`; `choice`, the choice whose voters are asked for. **Changes nothing** but the receipt number. A
+protocol that needs one choice's voters -- whether they reach its quorum, or who they are, to name them in a
+certificate -- asks for them alone, not for the ballot's whole record (§7).
+
+| row | situation | output |
+|---|---|---|
+| `choice-too-long` | a `choice` bound is given, and `choice` has more bytes than it | `CommandRejected(ChoiceTooLong { bound })`, the bound |
+| `ballot-closed` | `ballot` is below the close point | `CommandRejected(BallotClosed)` |
+| `ballot-not-open` | `ballot` is not open | `CommandRejected(BallotNotOpen)` |
+| `voters-shown` | otherwise | `VotersShown { voters }`, the choice's voters in the ballot, in ascending order |
+
+**A choice no member voted for has no voters.** It is not in the tally (§4), and the answer is `VotersShown` with
+none, not a refusal. The answer says nothing of the thresholds: the count is how many voters there are, and a
+threshold is reached only by a vote (§6).
+
+**A choice too long is refused before the books are read**, as a vote carrying it is (§6): the command's own size,
+checked as every command's is. No choice longer than the bound is ever counted.
+
+## 15. Not yet
 
 The order of building is [`IMPLEMENTATION-PLAN.md`](../docs/IMPLEMENTATION-PLAN.md). Every slice it plans is in
-0.5.0, and 0.6.0 adds closing one ballot at a time. Each later version only adds.
+0.5.0; 0.6.0 adds closing one ballot at a time, and 0.7.0 one choice's voters. Each later version only adds.
 
 **Later, when a protocol asks:**
 - restoring an instance from a checkpoint, under a new incarnation;
@@ -319,7 +339,7 @@ The order of building is [`IMPLEMENTATION-PLAN.md`](../docs/IMPLEMENTATION-PLAN.
 - an answer that a threshold can no longer be reached;
 - weights, joint consensus and federated quorums, as new forms of the quorum.
 
-## 15. Conformance
+## 16. Conformance
 
 **A vector is an initial state, steps, and a final state.** The initial state is an origin: fresh, with the bounds it gives. Each
 step is a command and the receipt it must be answered with. The final state is the checkpoint a `ShowBooks` issued

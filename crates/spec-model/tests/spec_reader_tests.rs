@@ -72,6 +72,21 @@ fn command_of_a_query_carries_nothing_else() {
 }
 
 #[test]
+fn command_of_a_show_of_voters_reads_its_ballot_and_choice() {
+    // Arrange & Act
+    let command = SpecReader::command(&json!({"ShowVoters": {
+        "ballot": {"question": "7", "round": "1", "phase": "2"},
+        "choice": "aabb",
+    }}));
+
+    // Assert
+    assert_eq!(
+        command,
+        Commands::show_voters(States::key(7, 1, 2), &[0xaa, 0xbb])
+    );
+}
+
+#[test]
 fn command_of_a_vote_reads_its_ballot_member_and_choice() {
     // Arrange
     let value = json!({"CastVote": {

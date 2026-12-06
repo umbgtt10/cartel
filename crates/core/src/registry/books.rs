@@ -138,4 +138,13 @@ impl Books {
     pub fn query_rows(&self) -> QueryRows<'_> {
         QueryRows::new(&self.ballots, ClosingRows::new(self.close_point))
     }
+
+    // One choice's voters: a choice longer than its bound refused before the
+    // books are read, as a vote carrying it is, and then the query's rows.
+    pub fn voters(&self, ballot: Ballot, choice: &Choice) -> Output {
+        if let Some(rejection) = BoundRows::new(self.bounds).choice(choice) {
+            return Output::CommandRejected(rejection);
+        }
+        self.query_rows().voters(ballot, choice)
+    }
 }

@@ -5,8 +5,9 @@ version it conforms to. The first release is 0.2.0: 0.1.0 on crates.io is the na
 
 ## [Unreleased]
 
-A vote's choice is no longer copied on its way into the books, from the open point "Every read copies the ballot
-out", its second answer. Nothing a receipt says changes; the specification is untouched.
+Two answers to the open point "Every read copies the ballot out": a vote's choice is no longer copied on its way into
+the books, and one choice's voters are a query of their own, `ShowVoters`, the specification's 0.7.0. Every released
+vector answers as it did.
 
 #### Changed
 - `process` hands a vote's choice to the books by reference, and a ballot copies it into its tally only when it
@@ -17,8 +18,20 @@ out", its second answer. Nothing a receipt says changes; the specification is un
   `registry` module, take the choice as `&Choice`. A caller of `Cartel::process` is untouched.
 
 #### Added
+- One choice's voters (the specification's 0.7.0, §14): `ShowVoters { ballot, choice }` answers
+  `VotersShown { voters }`, that choice's voters in ascending order and nothing else of the ballot -- none for a
+  choice no member voted for. A query as `ShowBallot` is, numbered and observed, changing nothing. A choice longer
+  than the `choice` bound is refused first, as a vote carrying it is; then a ballot below the close point as closed,
+  and one not open as not open. `Command` and `Output` gain the variants; no rejection, origin or checkpoint field is
+  added. `P1-ADR-OneChoicesVotersAreAQueryOfTheirOwn` and DESIGN.md §11 record the decision. Measured through IBFT, a
+  read makes two allocations where `ShowBallot`'s record made five.
+- The ladder: 7 vectors; a matrix tier asking a ballot open over three members, and one not open, for choices of
+  none to three bytes after every way the members may have voted two choices, under every choice bound up to two,
+  open or closed; `ShowVoters` in the random sequences, and so in the properties and replay.
 - The memory tier: one vote measured alone -- a vote for a choice its ballot already counts holds nothing more at
-  any moment, and a vote for a choice new to its ballot rises by what the books keep of it.
+  any moment, and a vote for a choice new to its ballot rises by what the books keep of it; one read measured alone
+  -- one choice's voters make their list and nothing else, and nothing for a choice no member voted for; the busy
+  run's queries include `ShowVoters`, holding nothing.
 
 ## [0.7.0] — 2026-11-29
 

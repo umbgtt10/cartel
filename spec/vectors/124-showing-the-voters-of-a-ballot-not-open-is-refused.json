@@ -1,0 +1,123 @@
+{
+  "description": "The voters of a ballot that is not open are refused as not open: before any ballot opens, and in another phase of an open ballot's round.",
+  "rows": [
+    "ballot-not-open",
+    "ballot-opened"
+  ],
+  "origin": {
+    "Fresh": {
+      "instance": {
+        "node": "1",
+        "incarnation": "1"
+      }
+    }
+  },
+  "steps": [
+    {
+      "command": {
+        "ShowVoters": {
+          "ballot": {
+            "question": "1",
+            "round": "0",
+            "phase": "0"
+          },
+          "choice": "aa"
+        }
+      },
+      "receipt": {
+        "number": "1",
+        "output": {
+          "CommandRejected": {
+            "BallotNotOpen": {}
+          }
+        }
+      }
+    },
+    {
+      "command": {
+        "OpenBallot": {
+          "ballot": {
+            "question": "1",
+            "round": "0",
+            "phase": "0"
+          },
+          "electorate": [
+            "1"
+          ],
+          "thresholds": [
+            "1"
+          ]
+        }
+      },
+      "receipt": {
+        "number": "2",
+        "output": {
+          "BallotOpened": {}
+        }
+      }
+    },
+    {
+      "command": {
+        "ShowVoters": {
+          "ballot": {
+            "question": "1",
+            "round": "0",
+            "phase": "1"
+          },
+          "choice": "aa"
+        }
+      },
+      "receipt": {
+        "number": "3",
+        "output": {
+          "CommandRejected": {
+            "BallotNotOpen": {}
+          }
+        }
+      }
+    },
+    {
+      "command": {
+        "ShowVoters": {
+          "ballot": {
+            "question": "2",
+            "round": "0",
+            "phase": "0"
+          },
+          "choice": "aa"
+        }
+      },
+      "receipt": {
+        "number": "4",
+        "output": {
+          "CommandRejected": {
+            "BallotNotOpen": {}
+          }
+        }
+      }
+    }
+  ],
+  "final": {
+    "instance": {
+      "node": "1",
+      "incarnation": "1"
+    },
+    "ballots": [
+      {
+        "ballot": {
+          "question": "1",
+          "round": "0",
+          "phase": "0"
+        },
+        "electorate": [
+          "1"
+        ],
+        "thresholds": [
+          "1"
+        ],
+        "tally": []
+      }
+    ],
+    "next_receipt": "6"
+  }
+}

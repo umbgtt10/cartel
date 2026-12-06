@@ -10,6 +10,7 @@ use crate::votes::Votes;
 use alloc::collections::BTreeMap;
 use alloc::collections::BTreeSet;
 use alloc::vec;
+use alloc::vec::Vec;
 
 // One open ballot's books: who may vote, the thresholds, and each choice's
 // voters. A member is a voter of at most one choice: the rows a vote meets,
@@ -92,5 +93,14 @@ impl OpenBallot {
             }),
             None => None,
         }
+    }
+
+    // A choice's voters in ascending order: none for a choice no member voted
+    // for, which the tally does not hold.
+    pub fn voters(&self, choice: &Choice) -> Vec<u64> {
+        self.tally
+            .get(choice)
+            .map(|voters| voters.iter().copied().collect())
+            .unwrap_or_default()
     }
 }

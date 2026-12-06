@@ -46,12 +46,14 @@ The read is 58% of it, the vote's copy 15%.
 
 **What would answer it, and what each would change:**
 
-1. **A read that borrows the books** -- one choice's voters, or its count, by reference, outside `process`. It takes
-   about half of what remains. It is a call that is neither numbered nor observed: it amends
-   `P1-ADR-OneEntryPointOneOutput` and `P1-ADR-EveryCallIsObserved`, and the specification with them. Replay is
-   untouched, since a read changes nothing in the books, but the log no longer shows what was asked. A caller whose
-   own port hands the voters out as a list still makes that list: in IBFT's use, one allocation a read where
-   `ShowBallot` makes five -- of the 33,060, 26,448 go.
+1. **A read that borrows the books -- set aside while 4 serves
+   ([P1-ADR-OneChoicesVotersAreAQueryOfTheirOwn](ADRs/P1-ADR-OneChoicesVotersAreAQueryOfTheirOwn.md)).** One choice's
+   voters, or its count, by reference, outside `process`. It takes about half of what remains. It is a call that is
+   neither numbered nor observed: it amends `P1-ADR-OneEntryPointOneOutput` and `P1-ADR-EveryCallIsObserved`, and the
+   specification with them. Replay is untouched, since a read changes nothing in the books, but the log no longer
+   shows what was asked. A caller whose own port hands the voters out as a list still makes that list: in IBFT's
+   use, one allocation a read where `ShowBallot` makes five -- of the 33,060, 26,448 go. With 4 built, what it would
+   add is one allocation a read, 6,612, for the two ADRs.
 2. **A vote's choice not copied on its way in -- built (2026-12-06, the owner's word; see the changelog).**
    `process` copied every vote's choice to hand it to the books, which keep it as the tally's key. Handed by
    reference, the ballot looks the choice up in the tally as it is keyed today and copies it only when the choice is
@@ -65,13 +67,13 @@ The read is 58% of it, the vote's copy 15%.
    that many copies (IBFT's partition profile: run peak +12.7%). Sharing an electorate between the ballots that hold
    an identical one keeps [P1-ADR-TheElectorateTravelsWithTheBallot](ADRs/P1-ADR-TheElectorateTravelsWithTheBallot.md):
    each ballot is still counted against the electorate it opened with.
-4. **A query for one choice's voters** -- `ShowVoters { ballot, choice }`, say, answered `VotersShown { voters }`
-   through `process`, numbered and observed like every other call. Both ADRs stand, and the log still shows what was
-   asked. It is a specification change, but an addition, with nothing amended: a command, its rows -- a ballot closed
-   or not open as `ShowBallot`'s, a choice too long as `CastVote`'s --, its vectors and the model's rule; `ShowBallot`
-   stays as it is. In IBFT's use a read makes two allocations, the voters' list and the choice the command carries,
-   where `ShowBallot` makes five and 1 would make one: of the 33,060, 19,836 go. A form answering the count alone
-   would make none, for a caller that needs no names.
+4. **A query for one choice's voters -- built (2026-12-06, the owner's word; see the changelog), decided in
+   [P1-ADR-OneChoicesVotersAreAQueryOfTheirOwn](ADRs/P1-ADR-OneChoicesVotersAreAQueryOfTheirOwn.md).**
+   `ShowVoters { ballot, choice }`, answered `VotersShown { voters }` through `process`, numbered and observed like
+   every other call: the specification's 0.7.0, an addition with nothing amended, `ShowBallot` as it was. Both ADRs
+   stand, and the log still shows what was asked. In IBFT's use a read makes two allocations, the voters' list and
+   the choice the command carries, where `ShowBallot` makes five: of the 33,060, 19,836 go. A form answering the count
+   alone would make none, for a caller that needs no names; none asks for it yet.
 
-The owner's to decide: 1 and 4 are specification changes -- 4 an addition both ADRs keep, 1 an amendment of them; 3
-is not. 2 is built.
+Left open, the owner's to decide: 3, which changes no specification. 2 and 4 are built; 1 is set aside while 4
+serves.

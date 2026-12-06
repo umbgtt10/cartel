@@ -1,7 +1,7 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
- "$id": "urn:cartel:spec:0.6.0:schema",
- "title": "cartel 0.6.0 -- the data model",
+ "$id": "urn:cartel:spec:0.7.0:schema",
+ "title": "cartel 0.7.0 -- the data model",
  "description": "Every command, receipt, output, rejection and the checkpoint, and the forms of a conformance vector, of the decision table and of the released vectors. Normative with SPEC.md.",
  "$ref": "#/$defs/vector",
  "$defs": {
@@ -420,6 +420,31 @@
        "properties": {
         "ballot": {
          "$ref": "#/$defs/ballot"
+        }
+       }
+      }
+     }
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "ShowVoters"
+     ],
+     "properties": {
+      "ShowVoters": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "ballot",
+        "choice"
+       ],
+       "properties": {
+        "ballot": {
+         "$ref": "#/$defs/ballot"
+        },
+        "choice": {
+         "$ref": "#/$defs/choice"
         }
        }
       }
@@ -900,6 +925,30 @@
        "properties": {
         "record": {
          "$ref": "#/$defs/record"
+        }
+       }
+      }
+     }
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "VotersShown"
+     ],
+     "properties": {
+      "VotersShown": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "voters"
+       ],
+       "properties": {
+        "voters": {
+         "type": "array",
+         "items": {
+          "$ref": "#/$defs/u64"
+         }
         }
        }
       }

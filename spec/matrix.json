@@ -1,5 +1,5 @@
 {
- "version": "0.6.0",
+ "version": "0.7.0",
  "rows": [
   {
    "id": "empty-electorate",
@@ -63,7 +63,8 @@
   {
    "id": "choice-too-long",
    "commands": [
-    "CastVote"
+    "CastVote",
+    "ShowVoters"
    ],
    "situation": "a `choice` bound is given, and `choice` has more bytes than it",
    "output": "CommandRejected",
@@ -75,7 +76,8 @@
     "OpenBallot",
     "CastVote",
     "ShowBallot",
-    "CloseBallot"
+    "CloseBallot",
+    "ShowVoters"
    ],
    "situation": "`ballot` is below the close point: its question and round come before the point's",
    "output": "CommandRejected",
@@ -112,7 +114,8 @@
    "commands": [
     "CastVote",
     "ShowBallot",
-    "CloseBallot"
+    "CloseBallot",
+    "ShowVoters"
    ],
    "situation": "`ballot` is not open",
    "output": "CommandRejected",
@@ -209,6 +212,14 @@
    ],
    "situation": "otherwise: the ballot's record",
    "output": "BallotShown"
+  },
+  {
+   "id": "voters-shown",
+   "commands": [
+    "ShowVoters"
+   ],
+   "situation": "otherwise: the choice's voters in the ballot, none if no member voted for it",
+   "output": "VotersShown"
   },
   {
    "id": "ballots-listed",

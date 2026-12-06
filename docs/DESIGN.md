@@ -157,6 +157,7 @@ and the check order; this is the shape.
 | `MeasureWatermark { positions, threshold }` | `WatermarkMeasured { position }` |
 | `ExamineClaim { electorate, threshold, voters }` | `ClaimExamined { counted, outsiders, repeated, reached }` |
 | `ShowBallot { ballot }` | `BallotShown` |
+| `ShowVoters { ballot, choice }` | `VotersShown { voters }` |
 | `ListBallots` | `BallotsListed` |
 | `ShowBooks` | `BooksShown`, the checkpoint |
 
@@ -167,6 +168,7 @@ Every refusal is one output carrying a specific rejection:
 | opening a ballot | empty electorate, repeated member, threshold out of range, repeated threshold, electorate too large, below the close point, already open, books full |
 | casting a vote | choice too long, below the close point, not open, not a member, already counted, an equivocation carrying the choice counted (the choice offered is the command's) |
 | showing a ballot | below the close point, not open |
+| showing a choice's voters | choice too long, below the close point, not open |
 | closing | at or behind the close point, carrying it |
 | closing one ballot | below the close point, not open |
 | measuring a watermark | repeated member, threshold out of range |
@@ -306,3 +308,24 @@ lets go of the rest. `open_ballots` is sized at about 2N.
 
 **Open for the owner:** whether a ballot closed alone should be remembered after all, at a cost in memory the
 protocol sizes, and whether `BallotForgotten` is the word.
+
+## 11. Settled for release 0.8.0: one choice's voters
+
+**The owner's word, 2026-12-06,** on the open point "Every read copies the ballot out"; released in the crate's 0.8.0
+and the specification's 0.7.0, recorded in
+[`P1-ADR-OneChoicesVotersAreAQueryOfTheirOwn`](ADRs/P1-ADR-OneChoicesVotersAreAQueryOfTheirOwn.md).
+
+**Why.** A query answers with what it owns, so `ShowBallot` builds the ballot's whole record every time. IBFT asks
+for one choice's voters after every vote it counts, and the record was 33,060 of the 57,186 allocations Cartel made
+in IBFT's hundred blocks on seven nodes.
+
+**What.** One command, one output, no rejection of its own:
+
+| command | rows, in order | output |
+|---|---|---|
+| `ShowVoters { ballot, choice }` | `choice-too-long`; `ballot-closed`, below the close point; `ballot-not-open`; `voters-shown` | `VotersShown { voters }` |
+
+The voters come in ascending order, none for a choice no member voted for. It changes nothing but the receipt number.
+
+**What it keeps.** Every call stays a command, numbered and observed: a read that borrows the books, outside
+`process`, would save one allocation more a read and amend two ADRs, and the log would no longer show the question.

@@ -11,7 +11,7 @@ use crate::rules::command_situation::CommandSituation;
 use crate::rules::rule::Rule;
 use crate::rules::situation::Situation;
 
-const RULES: [(&str, Rule); 25] = [
+const RULES: [(&str, Rule); 26] = [
     (
         "empty-electorate",
         Rule {
@@ -168,6 +168,13 @@ const RULES: [(&str, Rule); 25] = [
     ),
     (
         "ballot-shown",
+        Rule {
+            situation: Situation::Always,
+            change: Change::Nothing,
+        },
+    ),
+    (
+        "voters-shown",
         Rule {
             situation: Situation::Always,
             change: Change::Nothing,

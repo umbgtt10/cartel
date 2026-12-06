@@ -114,7 +114,9 @@ an existing answer:
 
 **Built since:** closing one ballot at a time, for protocols that decide out of order, built for HoneyBadger BFT's
 binary agreements: `CloseBallot`, the specification's 0.6.0 and the crate's 0.7.0, a command and an output added and
-nothing changed ([`DESIGN.md`](DESIGN.md) §10).
+nothing changed ([`DESIGN.md`](DESIGN.md) §10). One choice's voters, a query asked for by IBFT's tally: `ShowVoters`,
+the specification's 0.7.0 and the crate's 0.8.0, a command and an output added and nothing changed
+([`DESIGN.md`](DESIGN.md) §11).
 
 ## 5. Each slice's routine
 
