@@ -1,14 +1,21 @@
 # cartel — implementation plan
 
+> **Retired 2026-12-06, at the owner's word, every slice built.** What still binds went where it is read: the
+> additivity rules (§1) and each slice's routine (§5) are
+> [`P1-ADR-EverySliceOnlyAdds`](../ADRs/P1-ADR-EverySliceOnlyAdds.md); what waits until a protocol asks (§4) is the
+> README's roadmap and the specification's "Not yet"; the rest of IBFT's integration (§3) -- certificates examined as
+> claims, the view changes' thresholds, closing at a round or a commit -- is IBFT's to build, part 4 of
+> `etheram-ibft`'s parity plan. What follows is the plan as it last stood, the record of the order Cartel was built in.
+
 **Status: agreed 2026-11-16. Slices 1 to 3 released, Raft integrated; restore moved to §4 the same day. Closing
 one ballot at a time, the first of §4 to be built, 2026-11-29, for the crate's 0.7.0.** The
-decisions are the ADRs in [`ADRs/`](ADRs/README.md); the vocabulary and the commands are [`DESIGN.md`](DESIGN.md).
+decisions are the ADRs in [`ADRs/`](../ADRs/README.md); the vocabulary and the commands are [`DESIGN.md`](../DESIGN.md).
 This document says in what order Cartel is built, and the rules that keep each step additive.
 
 ## 1. Additivity
 
 Released vectors are never removed or edited
-([`P1-ADR-TheQuorumShapeIsLeftOpen`](ADRs/P1-ADR-TheQuorumShapeIsLeftOpen.md)). A later slice therefore never
+([`P1-ADR-TheQuorumShapeIsLeftOpen`](../ADRs/P1-ADR-TheQuorumShapeIsLeftOpen.md)). A later slice therefore never
 changes what an earlier one answers. Five rules hold every slice to that:
 
 1. **A slice only adds:**
@@ -60,7 +67,7 @@ It moved to §4 unchanged: a new origin, added when a protocol asks. The checkpo
 - The queries `ShowBallot`, `ListBallots` and `ShowBooks`, the checkpoint and every vector's final state.
 
 **Slice 1 also lays the ground, as beggar's first slice did:**
-- the workspace by role ([`P2-ADR-WorkspaceLaidOutByRole`](ADRs/P2-ADR-WorkspaceLaidOutByRole.md));
+- the workspace by role ([`P2-ADR-WorkspaceLaidOutByRole`](../ADRs/P2-ADR-WorkspaceLaidOutByRole.md));
 - the gates, `just stage1` and `just stage2` with the xtask;
 - the pinned toolchain;
 - the commit-score hook;
@@ -68,7 +75,7 @@ It moved to §4 unchanged: a new origin, added when a protocol asks. The checkpo
 - the specification's conventions, instance, entry point, names and `released.json`;
 - the specification's model;
 - every tier of the ladder;
-- the vocabulary test ([`P0-ADR-ConsensusIsKeptOnBallots`](ADRs/P0-ADR-ConsensusIsKeptOnBallots.md)).
+- the vocabulary test ([`P0-ADR-ConsensusIsKeptOnBallots`](../ADRs/P0-ADR-ConsensusIsKeptOnBallots.md)).
 
 It is the largest slice by far. The four after it are small.
 
@@ -94,7 +101,7 @@ Raft's stages 1, 2, 5 and 6 and its soak stay green.
 
 **IBFT, after slice 5.**
 1. Its `VoteTally` port first.
-2. Then the books still in its consensus code, row by row as [`INVENTORY.md`](INVENTORY.md) marks them:
+2. Then the books still in its consensus code, row by row as [`INVENTORY.md`](../INVENTORY.md) marks them:
    - view changes and their two thresholds;
    - closing at a new round and at a commit;
    - equivocation;
@@ -114,9 +121,9 @@ an existing answer:
 
 **Built since:** closing one ballot at a time, for protocols that decide out of order, built for HoneyBadger BFT's
 binary agreements: `CloseBallot`, the specification's 0.6.0 and the crate's 0.7.0, a command and an output added and
-nothing changed ([`DESIGN.md`](DESIGN.md) §10). One choice's voters, a query asked for by IBFT's tally: `ShowVoters`,
+nothing changed ([`DESIGN.md`](../DESIGN.md) §10). One choice's voters, a query asked for by IBFT's tally: `ShowVoters`,
 the specification's 0.7.0 and the crate's 0.8.0, a command and an output added and nothing changed
-([`DESIGN.md`](DESIGN.md) §11).
+([`DESIGN.md`](../DESIGN.md) §11).
 
 ## 5. Each slice's routine
 

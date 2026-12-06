@@ -9,7 +9,7 @@ marks the dependency tier, not importance:
 
 The ADRs say *why*; [`../DESIGN.md`](../DESIGN.md) says *how*: the vocabulary, the commands and the open
 questions. [`../INVENTORY.md`](../INVENTORY.md) is what Raft and IBFT keep today, and
-[`../IMPLEMENTATION-PLAN.md`](../IMPLEMENTATION-PLAN.md) the order of building.
+[`P1-ADR-EverySliceOnlyAdds`](P1-ADR-EverySliceOnlyAdds.md) what keeps every release additive.
 
 ## Index
 
@@ -38,6 +38,7 @@ questions. [`../INVENTORY.md`](../INVENTORY.md) is what Raft and IBFT keep today
 | [P1-ADR-ABallotClosedAloneIsForgotten](P1-ADR-ABallotClosedAloneIsForgotten.md) | Accepted, for the owner's review | A protocol deciding out of order closes one ballot alone; it is forgotten, no point moves, and nothing of it is kept. |
 | [P1-ADR-OneChoicesVotersAreAQueryOfTheirOwn](P1-ADR-OneChoicesVotersAreAQueryOfTheirOwn.md) | Accepted, the owner's word | A protocol needing one choice's voters asks for them alone: a query, numbered and observed, not the ballot's whole record. |
 | [P1-ADR-TheQuorumShapeIsLeftOpen](P1-ADR-TheQuorumShapeIsLeftOpen.md) | Accepted | Weights, joint consensus and federated quorums later; four guards keep the door open. |
+| [P1-ADR-EverySliceOnlyAdds](P1-ADR-EverySliceOnlyAdds.md) | Accepted | Every release only adds -- five rules -- and each slice follows one routine, the specification first; from the retired implementation plan. |
 | [P2-ADR-TestingLadder](P2-ADR-TestingLadder.md) | Accepted | Seven tiers — unit, conformance, exhaustive matrix, property, cluster simulation, replay, memory. |
 | [P2-ADR-WorkspaceLaidOutByRole](P2-ADR-WorkspaceLaidOutByRole.md) | Accepted | `spec/`, `crates/`, `validation/`, `xtask/`, as beggar and faction. |
 

@@ -9,9 +9,11 @@ Cartel keeps the books on votes -- ballots, members, opaque choices and
 thresholds -- and decides nothing: no signature, no threshold formula, no vote
 of its own, no clock, no storage, no protocol rule.
 
-`docs/ADRs/` holds the foundations, `docs/DESIGN.md` the how and the
-vocabulary, `docs/IMPLEMENTATION-PLAN.md` the order of building and the rules
-that keep every slice additive. All are authoritative. Read them before
+`docs/ADRs/` holds the foundations -- among them
+`P1-ADR-EverySliceOnlyAdds`, the rules that keep every slice additive and each
+slice's routine -- and `docs/DESIGN.md` the how and the vocabulary. All are
+authoritative. `docs/history/` keeps what is retired: the implementation plan,
+every slice it set built. Read them before
 changing anything.
 
 ## Boundary Rule
@@ -151,7 +153,7 @@ situation and change; a name the vocabulary gains is in `vocabulary/`.
 
 A release only adds: commands, outputs, rejections, origins, construction parameters,
 checkpoint fields. It never changes what an earlier release answers: every vector of an
-earlier release passes unchanged (`docs/IMPLEMENTATION-PLAN.md` §1).
+earlier release passes unchanged (`docs/ADRs/P1-ADR-EverySliceOnlyAdds.md`).
 
 ## Orthogonality, trait surface and cognitive complexity
 

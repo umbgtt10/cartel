@@ -310,12 +310,13 @@ each answering every vector of the ones before it unchanged. All five are built.
 plug-in of its own keeping its consensus books in every one of its deployments; IBFT's follows.
 
 Nothing more is built ahead of need. Closing one ballot at a time, the first of these to be built, came in 0.7.0
-for HoneyBadger BFT's binary agreements, which decide out of order. When a protocol asks: restoring an instance
-from a checkpoint, withdrawing a vote, an answer that a threshold can no longer be reached, and weights, joint
-consensus and federated quorums as new forms of the quorum.
+for HoneyBadger BFT's binary agreements, which decide out of order, and one choice's voters in 0.8.0, for IBFT's
+tally. When a protocol asks: restoring an instance from a checkpoint, withdrawing a vote, an answer that a threshold
+can no longer be reached, and weights, joint consensus and federated quorums as new forms of the quorum.
 
-See [IMPLEMENTATION-PLAN.md](./docs/IMPLEMENTATION-PLAN.md) for the plan and [DESIGN.md](./docs/DESIGN.md) for the
-design.
+Every release only adds ([P1-ADR-EverySliceOnlyAdds](./docs/ADRs/P1-ADR-EverySliceOnlyAdds.md)); the order the
+slices were built in is the retired [implementation plan](./docs/history/%5BIMPLEMENTED%5D%20IMPLEMENTATION-PLAN.md),
+and the design is [DESIGN.md](./docs/DESIGN.md).
 
 ---
 
@@ -375,6 +376,6 @@ MIT. See [LICENSE](./LICENSE).
 - [SPEC.md](./spec/SPEC.md) — the normative specification: data model, decision table, prose and conformance vectors
 - [DESIGN.md](./docs/DESIGN.md) — the design: the vocabulary, the commands, where `cartel` sits
 - [ADRs](./docs/ADRs/README.md) — architecture decision records: the design rationale, one decision per file
-- [IMPLEMENTATION-PLAN.md](./docs/IMPLEMENTATION-PLAN.md) — the slices, and what waits until a protocol asks
+- [The implementation plan](./docs/history/%5BIMPLEMENTED%5D%20IMPLEMENTATION-PLAN.md) — retired 2026-12-06, every slice built: the order Cartel was built in
 - [INVENTORY.md](./docs/INVENTORY.md) — every book the protocols in view keep, and whose each becomes
 - [CHANGELOG.md](./CHANGELOG.md) — version history

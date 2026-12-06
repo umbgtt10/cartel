@@ -1,7 +1,7 @@
 # Open Points
 
-What is open, with what it would cost and what it would change. An item leaves for `docs/ADRs/` or the implementation
-plan once decided.
+What is open, with what it would cost and what it would change. An item leaves for `docs/ADRs/` or, once built, for
+the changelog and `docs/history/`.
 
 ---
 

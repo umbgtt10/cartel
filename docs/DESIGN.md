@@ -5,7 +5,8 @@
   All are accepted; the newest, closing one ballot at a time (§10), awaits the owner's review.
 - What Raft and IBFT keep today is [`INVENTORY.md`](INVENTORY.md).
 - The specification will be `spec/`, at the repository root.
-- The order of building, slice by slice, is [`IMPLEMENTATION-PLAN.md`](IMPLEMENTATION-PLAN.md).
+- Every release only adds ([`P1-ADR-EverySliceOnlyAdds`](ADRs/P1-ADR-EverySliceOnlyAdds.md)); the order of building,
+  slice by slice, was the [implementation plan](history/%5BIMPLEMENTED%5D%20IMPLEMENTATION-PLAN.md), retired.
 
 Settled 2026-11-16.
 
@@ -239,7 +240,7 @@ For step 3 the protocol chooses one of two ways:
 - **Restored.** No protocol in view does this today; IBFT did, until it gave its volatile snapshot up (D20, D21).
   The protocol stores the checkpoint, `ShowBooks`'s answer, in its own WAL, and restores it into a new incarnation.
   The argument is the same, since an older checkpoint holds a subset of the votes counted. What it gains is the
-  round not lost. Cartel builds it when a protocol asks ([`IMPLEMENTATION-PLAN.md`](IMPLEMENTATION-PLAN.md) §4).
+  round not lost. Cartel builds it when a protocol asks (the README's [roadmap](../README.md#roadmap)).
 
 The restart sequence for a protocol:
 1. Create the instance, fresh or restored.
@@ -269,8 +270,8 @@ recorded in [`P1-ADR-ABallotClosedAloneIsForgotten`](ADRs/P1-ADR-ABallotClosedAl
 
 **Why.** `CloseBallots { before }` closes everything below one question and round. HoneyBadger BFT runs N binary
 agreements an epoch side by side, each advancing its own rounds, so closing one agreement's old rounds before a point
-would also close every lower agreement still running. [`IMPLEMENTATION-PLAN.md`](IMPLEMENTATION-PLAN.md) §4 held the
-answer for when a protocol asked: closing one ballot at a time, for protocols that decide out of order.
+would also close every lower agreement still running. The implementation plan's §4, retired since
+([`history/`](history/%5BIMPLEMENTED%5D%20IMPLEMENTATION-PLAN.md)), held the answer for when a protocol asked: closing one ballot at a time, for protocols that decide out of order.
 
 **What.** One command, one output, no rejection of its own:
 
