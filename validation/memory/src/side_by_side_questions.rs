@@ -99,7 +99,7 @@ impl<'a> SideBySideQuestions<'a> {
         Command::CastVote {
             ballot,
             member,
-            choice: Choice { bytes: Vec::new() },
+            choice: Choice::new(&[]),
         }
     }
 }

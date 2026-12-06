@@ -27,8 +27,8 @@ impl BoundRows {
     }
 
     pub fn choice(&self, choice: &Choice) -> Option<Rejection> {
-        Self::exceeded(self.bounds.choice, choice.bytes.len())
-            .map(|bound| Rejection::ChoiceTooLong { bound })
+        let length = choice.bytes().len();
+        Self::exceeded(self.bounds.choice, length).map(|bound| Rejection::ChoiceTooLong { bound })
     }
 
     pub fn electorate(&self, electorate: &[u64]) -> Option<Rejection> {

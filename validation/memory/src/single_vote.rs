@@ -66,9 +66,7 @@ impl<'a> SingleVote<'a> {
         Command::CastVote {
             ballot: BALLOT,
             member,
-            choice: Choice {
-                bytes: HASH.to_vec(),
-            },
+            choice: Choice::new(&HASH),
         }
     }
 }

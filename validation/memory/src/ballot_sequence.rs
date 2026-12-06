@@ -104,9 +104,7 @@ impl<'a> BallotSequence<'a> {
             Command::ListBallots,
             Command::ShowVoters {
                 ballot,
-                choice: Choice {
-                    bytes: HASH.to_vec(),
-                },
+                choice: Choice::new(&HASH),
             },
             Command::ExamineClaim {
                 electorate: (1..=self.members).collect(),
@@ -128,9 +126,7 @@ impl<'a> BallotSequence<'a> {
         Command::CastVote {
             ballot,
             member,
-            choice: Choice {
-                bytes: choice.to_vec(),
-            },
+            choice: Choice::new(choice),
         }
     }
 }

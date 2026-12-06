@@ -4,7 +4,6 @@
 use crate::output::Output;
 use crate::rejection::Rejection;
 use crate::rows::repeats::Repeats;
-use alloc::collections::BTreeSet;
 use alloc::vec::Vec;
 
 // A claim, answered from what it carries and nothing the books keep: refused
@@ -35,7 +34,9 @@ impl<'a> ClaimRows<'a> {
     }
 
     fn facts(&self) -> Output {
-        let distinct: BTreeSet<u64> = self.voters.iter().copied().collect();
+        let mut distinct = self.voters.to_vec();
+        distinct.sort_unstable();
+        distinct.dedup();
         let (counted, outsiders): (Vec<u64>, Vec<u64>) = distinct
             .into_iter()
             .partition(|voter| self.electorate.contains(voter));
@@ -43,7 +44,7 @@ impl<'a> ClaimRows<'a> {
             reached: counted.len() as u64 >= self.threshold,
             counted,
             outsiders,
-            repeated: Repeats::all(self.voters).into_iter().collect(),
+            repeated: Repeats::all(self.voters),
         }
     }
 

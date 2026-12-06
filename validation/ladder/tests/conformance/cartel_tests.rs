@@ -84,7 +84,7 @@ fn process_of_every_vector_answers_its_receipts_and_its_final_state() {
         .collect();
 
     // Assert
-    assert_eq!(vectors.len(), 128);
+    assert_eq!(vectors.len(), 129);
     assert!(departures.is_empty(), "{departures:#?}");
 }
 

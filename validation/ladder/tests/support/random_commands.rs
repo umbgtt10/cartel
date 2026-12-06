@@ -61,7 +61,7 @@ impl RandomCommands {
             Just(vec![0xbb]),
             Just(vec![0x01, 0x00]),
         ]
-        .prop_map(|bytes| Choice { bytes })
+        .prop_map(|bytes| Choice::new(&bytes))
     }
 
     pub fn command() -> impl Strategy<Value = Command> {

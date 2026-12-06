@@ -1,6 +1,6 @@
 # cartel — the specification
 
-**Version 0.7.0.** The four parts of this specification are versioned together: this prose, the data model in
+**Version 0.7.1.** The four parts of this specification are versioned together: this prose, the data model in
 [`schema.json`](schema.json), the decision table in [`matrix.json`](matrix.json) and the conformance vectors in
 [`vectors/`](vectors/). It is normative; the `cartel` crate is one implementation of it, and where the two disagree
 the specification is right ([`P0-ADR-SpecificationIsNormativeCrateIsReference`](../docs/ADRs/P0-ADR-SpecificationIsNormativeCrateIsReference.md)).
@@ -9,7 +9,8 @@ the specification is right ([`P0-ADR-SpecificationIsNormativeCrateIsReference`](
 choice's voters. An instance, created fresh with the bounds it is given, and the observer it reports every call to;
 `OpenBallot`, `CastVote`, `CloseBallots` and `CloseBallot`; `MeasureWatermark` and `ExamineClaim`; the queries
 `ShowBallot`, `ShowVoters`, `ListBallots` and `ShowBooks`, the checkpoint; each with every row it has. 0.7.0 is 0.6.0
-with one choice's voters (§14). What later versions may add is §15.
+with one choice's voters (§14); 0.7.1 is 0.7.0 with one vector more, a choice longer than a hash counted as any
+other, and nothing any version answers changed. What later versions may add is §15.
 
 ## 1. Conventions
 

@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: MIT
 
 use cartel::rows::repeats::Repeats;
-use std::collections::BTreeSet;
 
 #[test]
 fn all_of_numbers_is_every_one_given_more_than_once_in_ascending_order() {
@@ -13,7 +12,7 @@ fn all_of_numbers_is_every_one_given_more_than_once_in_ascending_order() {
     ];
 
     // Assert
-    assert_eq!(all, [BTreeSet::from([3, 5, 9]), BTreeSet::new()]);
+    assert_eq!(all, [vec![3, 5, 9], Vec::new()]);
 }
 
 #[test]

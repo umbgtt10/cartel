@@ -104,12 +104,11 @@ impl SpecReader {
 
     fn choice(value: &Value) -> Choice {
         let digits = value.as_str().expect("a choice's digits");
-        Choice {
-            bytes: (0..digits.len())
-                .step_by(2)
-                .map(|at| u8::from_str_radix(&digits[at..at + 2], 16).expect("a byte"))
-                .collect(),
-        }
+        let bytes: Vec<u8> = (0..digits.len())
+            .step_by(2)
+            .map(|at| u8::from_str_radix(&digits[at..at + 2], 16).expect("a byte"))
+            .collect();
+        Choice::new(&bytes)
     }
 
     fn number(value: &Value) -> u64 {

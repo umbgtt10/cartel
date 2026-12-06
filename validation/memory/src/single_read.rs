@@ -70,8 +70,6 @@ impl<'a> SingleRead<'a> {
     }
 
     fn choice() -> Choice {
-        Choice {
-            bytes: HASH.to_vec(),
-        }
+        Choice::new(&HASH)
     }
 }

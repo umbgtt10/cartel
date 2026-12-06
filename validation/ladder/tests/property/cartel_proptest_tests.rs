@@ -297,7 +297,7 @@ proptest! {
                 let held = within(bounds.open_ballots, checkpoint.ballots.len())
                     && checkpoint.ballots.iter().all(|record| {
                         within(bounds.electorate, record.electorate.len())
-                            && record.tally.iter().all(|votes| within(bounds.choice, votes.choice.bytes.len()))
+                            && record.tally.iter().all(|votes| within(bounds.choice, votes.choice.bytes().len()))
                     });
                 (!held).then(|| format!("{command:?} under {bounds:?} left {checkpoint:?}"))
             })

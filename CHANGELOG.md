@@ -5,11 +5,34 @@ version it conforms to. The first release is 0.2.0: 0.1.0 on crates.io is the na
 
 ## [Unreleased]
 
+The books' space, for the boards: Cartel's code and what an open ballot holds. Nothing a receipt says changes; the
+specification's 0.7.1 adds one vector and nothing else.
+
 #### Changed
+- **Breaking:** a `Choice` holds up to 32 bytes, a hash's length, in place, and a longer one whole apart:
+  `Choice::new(&[u8])` makes one and `Choice::bytes()` reads it, where `bytes` was a public field. Equality and order
+  are the bytes' as before. A choice of a hash's length is made without the heap -- IBFT made one for every vote and
+  every read.
+- An open ballot keeps its electorate, its thresholds and its tally as lists in ascending order, each choice's voters
+  sized once for the electorate, where B-trees held a node of eleven for the first entry of each: a ballot of seven
+  members and one threshold holds 64 bytes where it held 208, and a vote for a choice new to it 144 where it held
+  1,088. A claim's distinct voters and the repeats are found by sorting, not by a set. No `BTreeSet` is left in the
+  crate, nor the stable sort collecting into one brought.
+- **Breaking:** `OpenBallot::new` takes the electorate and the thresholds as slices, in any order, and
+  `Repeats::all` answers a list, ascending.
+- Measured for the boards' target (`thumbv7em-none-eabihf`), the crate built as a dependency: 64,627 bytes to 47,193
+  at the release profile's defaults (-27.0%), 43,871 to 35,392 at opt-level "s"; its B-tree code 30,032 to 14,714,
+  and no stable sort.
 - The implementation plan retired at the owner's word, every slice built: its additivity rules and each slice's
   routine are `P1-ADR-EverySliceOnlyAdds`; what waits until a protocol asks is the README's roadmap; the rest of
   IBFT's integration is IBFT's parity plan's part 4; the plan is in `docs/history/`. The README's roadmap names one
-  choice's voters, 0.8.0's. No code changed.
+  choice's voters, 0.8.0's.
+
+#### Added
+- The specification's 0.7.1: vector 129, a choice of forty bytes counted, reaching the quorum, named in an
+  equivocation and shown as any other, beside the thirty-two bytes that start it and one that goes on past it. No
+  vector carried a choice longer than a hash, and those are the choices the crate now holds apart.
+- `Choice`'s tests; the memory tier's one opening alone, and a vote for a new choice measured to the byte.
 
 ## [0.8.0] — 2026-12-06
 

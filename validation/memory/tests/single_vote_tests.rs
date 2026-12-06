@@ -6,7 +6,9 @@
 // while a vote for a choice new to its ballot rises by what the books keep of it.
 
 use crate::support::installed::ALLOCATOR;
+use cartel::votes::Votes;
 use cartel_memory::single_vote::SingleVote;
+use std::mem::size_of;
 
 const MEMBERS: u64 = 7;
 
@@ -22,8 +24,10 @@ fn rise_of_a_vote_for_a_choice_its_ballot_counts_already_is_nothing() {
     assert_eq!(rise, 0);
 }
 
+// The choice is held in its place in the tally, beside its voters' list, sized
+// once for every member the ballot may count.
 #[test]
-fn rise_of_a_vote_for_a_choice_new_to_its_ballot_is_what_the_books_keep_of_it() {
+fn rise_of_a_vote_for_a_choice_new_to_its_ballot_is_its_place_in_the_tally_and_its_voters_list() {
     // Arrange
     let vote = SingleVote::new(&ALLOCATOR, MEMBERS);
 
@@ -31,5 +35,8 @@ fn rise_of_a_vote_for_a_choice_new_to_its_ballot_is_what_the_books_keep_of_it() 
     let rise = vote.rise(0);
 
     // Assert
-    assert!(rise > 0, "the counter never moved: {rise}");
+    assert_eq!(
+        rise,
+        (size_of::<Votes>() + MEMBERS as usize * size_of::<u64>()) as isize
+    );
 }

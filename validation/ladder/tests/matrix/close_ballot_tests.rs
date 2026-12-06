@@ -86,7 +86,7 @@ fn probes() -> Vec<Command> {
                 Command::ShowBallot { ballot: *ballot },
                 Command::ShowVoters {
                     ballot: *ballot,
-                    choice: Choice { bytes: vec![0xaa] },
+                    choice: Choice::new(&[0xaa]),
                 },
                 Command::CloseBallot { ballot: *ballot },
             ]
@@ -98,7 +98,7 @@ fn vote(ballot: Ballot) -> Command {
     Command::CastVote {
         ballot,
         member: 1,
-        choice: Choice { bytes: vec![0xaa] },
+        choice: Choice::new(&[0xaa]),
     }
 }
 

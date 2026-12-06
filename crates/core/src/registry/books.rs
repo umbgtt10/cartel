@@ -125,13 +125,8 @@ impl Books {
         if let Some(rejection) = rows.refusal(ballot, electorate, thresholds) {
             return Output::CommandRejected(rejection);
         }
-        self.ballots.insert(
-            ballot,
-            OpenBallot::new(
-                electorate.iter().copied().collect(),
-                thresholds.iter().copied().collect(),
-            ),
-        );
+        self.ballots
+            .insert(ballot, OpenBallot::new(electorate, thresholds));
         Output::BallotOpened
     }
 

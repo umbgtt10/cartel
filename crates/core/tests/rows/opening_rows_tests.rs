@@ -13,10 +13,7 @@ use std::collections::BTreeMap;
 // Ballot (1, 0, 0) open; the opening asked for is of that ballot.
 fn refusal(electorate: &[u64], thresholds: &[u64]) -> Option<Rejection> {
     let mut ballots = BTreeMap::new();
-    ballots.insert(
-        Fixtures::ballot(1, 0, 0),
-        OpenBallot::new(Fixtures::set(&[1]), Fixtures::set(&[1])),
-    );
+    ballots.insert(Fixtures::ballot(1, 0, 0), OpenBallot::new(&[1], &[1]));
     OpeningRows::new(&ballots, ClosingRows::new(None), unbounded()).refusal(
         Fixtures::ballot(1, 0, 0),
         electorate,
@@ -76,10 +73,7 @@ fn refusal_of_a_ballot_not_open_and_well_formed_is_none() {
 fn refusal_of_an_electorate_above_its_bound_comes_after_its_form_and_before_the_ballot() {
     // Arrange
     let mut ballots = BTreeMap::new();
-    ballots.insert(
-        Fixtures::ballot(1, 0, 0),
-        OpenBallot::new(Fixtures::set(&[1]), Fixtures::set(&[1])),
-    );
+    ballots.insert(Fixtures::ballot(1, 0, 0), OpenBallot::new(&[1], &[1]));
     let rows = OpeningRows::new(
         &ballots,
         ClosingRows::new(Some(Fixtures::point(1, 0))),
@@ -138,10 +132,7 @@ fn refusal_of_an_open_ballot_well_formed_is_already_open() {
 fn refusal_of_an_opening_at_full_books_is_books_full_after_the_ballot() {
     // Arrange
     let mut ballots = BTreeMap::new();
-    ballots.insert(
-        Fixtures::ballot(1, 0, 0),
-        OpenBallot::new(Fixtures::set(&[1]), Fixtures::set(&[1])),
-    );
+    ballots.insert(Fixtures::ballot(1, 0, 0), OpenBallot::new(&[1], &[1]));
     let rows = OpeningRows::new(
         &ballots,
         ClosingRows::new(Some(Fixtures::point(1, 0))),

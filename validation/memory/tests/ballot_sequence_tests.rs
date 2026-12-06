@@ -31,8 +31,8 @@ fn run_of_ballots_closed_as_they_go_holds_as_much_after_a_hundred_as_after_one()
     );
 }
 
-// A B-tree holds its entries eleven to a node, so four members and seven hold
-// alike; twenty-four need more nodes.
+// A member costs a ballot eight bytes in its electorate and eight in each
+// choice's list of voters, sized for the electorate.
 #[test]
 fn run_of_ballots_holds_more_for_more_members() {
     // Arrange

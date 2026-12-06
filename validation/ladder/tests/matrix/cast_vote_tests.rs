@@ -80,9 +80,7 @@ fn vote(ballot: Ballot, member: u64, choice: &[u8]) -> Command {
     Command::CastVote {
         ballot,
         member,
-        choice: Choice {
-            bytes: choice.to_vec(),
-        },
+        choice: Choice::new(choice),
     }
 }
 
