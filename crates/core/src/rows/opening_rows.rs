@@ -3,28 +3,24 @@
 
 use crate::ballot::Ballot;
 use crate::registry::open_ballot::OpenBallot;
+use crate::registry::open_ballots::OpenBallots;
 use crate::rejection::Rejection;
 use crate::rows::ascending::Ascending;
 use crate::rows::bound_rows::BoundRows;
 use crate::rows::closing_rows::ClosingRows;
-use alloc::collections::BTreeMap;
 
 // The rows a ballot meets before it is opened, in the matrix's order: what the
 // command carries -- its electorate, then its thresholds, then the
 // electorate's size against its bound -- then whether the ballot is below the
 // close point, whether it is open already, and whether the books are full.
 pub struct OpeningRows<'a> {
-    ballots: &'a BTreeMap<Ballot, OpenBallot>,
+    ballots: &'a OpenBallots,
     closing: ClosingRows,
     bounding: BoundRows,
 }
 
 impl<'a> OpeningRows<'a> {
-    pub fn new(
-        ballots: &'a BTreeMap<Ballot, OpenBallot>,
-        closing: ClosingRows,
-        bounding: BoundRows,
-    ) -> Self {
+    pub fn new(ballots: &'a OpenBallots, closing: ClosingRows, bounding: BoundRows) -> Self {
         Self {
             ballots,
             closing,
@@ -86,9 +82,9 @@ impl<'a> OpeningRows<'a> {
         if self.closing.covers(ballot) {
             return Some(Rejection::BallotClosed);
         }
-        if self.ballots.contains_key(&ballot) {
+        if self.ballots.contains(ballot) {
             return Some(Rejection::BallotAlreadyOpen);
         }
-        self.bounding.books(self.ballots.len())
+        self.bounding.books(self.ballots.count())
     }
 }

@@ -24,9 +24,16 @@ version it conforms to. The first release is 0.2.0: 0.1.0 on crates.io is the na
   repeats, then is made each once and kept as the members counted, a member found by a binary search of the
   electorate's copy. A measure's three allocations become one; a claim by members alone, five become two. Every row,
   rejection and answer as before (`docs/ALLOCATIONS-PLAN.md`, K2).
-- **Breaking,** for code that reaches into the books' parts: `rows::repeats::Repeats` is `rows::ascending::Ascending`,
-  a list copied once in ascending order; `OpenBallot::new` takes the two as `Ascending`; `OpeningRows::opened`
-  answers the ballot to open or the row that refuses it, where `refusal` answered the row alone.
+- The books keep their open ballots in a list sorted by ballot, where they kept a tree: one place more as each is
+  opened, in the bytes it takes, where the tree's first node held eleven. Measured first, as the plan's Q12 asked: the
+  tree was 15,008 of Cartel's 17,088 bytes at the peak of IBFT's hundred blocks on seven nodes, 87.8%, against the
+  10% that would build it. Through IBFT, every profile's peak falls by 13,664 bytes, its allocations and
+  reallocations unchanged (`docs/ALLOCATIONS-PLAN.md`, K3).
+- **Breaking,** for code that reaches into the books' parts: `registry::open_ballots::OpenBallots` holds the open
+  ballots, and `OpeningRows::new` and `QueryRows::new` take it where they took `&BTreeMap<Ballot, OpenBallot>`.
+  `rows::repeats::Repeats` is `rows::ascending::Ascending`, a list copied once in ascending order, and `OpenBallot`
+  keeps its electorate and thresholds as two of them; `OpenBallot::new` takes them so. `OpeningRows::opened` answers
+  the ballot to open or the row that refuses it, where `refusal` answered the row alone.
 
 ## [0.9.0] — 2026-12-06
 

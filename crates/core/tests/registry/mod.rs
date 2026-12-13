@@ -3,3 +3,4 @@
 
 mod books_tests;
 mod open_ballot_tests;
+mod open_ballots_tests;

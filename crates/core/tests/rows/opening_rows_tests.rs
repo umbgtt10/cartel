@@ -5,12 +5,12 @@ use crate::support::fixtures::Fixtures;
 use cartel::ballot_record::BallotRecord;
 use cartel::bounds::Bounds;
 use cartel::registry::open_ballot::OpenBallot;
+use cartel::registry::open_ballots::OpenBallots;
 use cartel::rejection::Rejection;
 use cartel::rows::ascending::Ascending;
 use cartel::rows::bound_rows::BoundRows;
 use cartel::rows::closing_rows::ClosingRows;
 use cartel::rows::opening_rows::OpeningRows;
-use std::collections::BTreeMap;
 
 // A ballot the books hold: one member, one threshold.
 fn held() -> OpenBallot {
@@ -19,7 +19,7 @@ fn held() -> OpenBallot {
 
 // Ballot (1, 0, 0) open; the opening asked for is of that ballot.
 fn refusal(electorate: &[u64], thresholds: &[u64]) -> Option<Rejection> {
-    let mut ballots = BTreeMap::new();
+    let mut ballots = OpenBallots::default();
     ballots.insert(Fixtures::ballot(1, 0, 0), held());
     OpeningRows::new(&ballots, ClosingRows::new(None), unbounded())
         .opened(Fixtures::ballot(1, 0, 0), electorate, thresholds)
@@ -33,7 +33,7 @@ fn unbounded() -> BoundRows {
 #[test]
 fn opened_of_a_ballot_below_the_close_point_is_closed_once_its_form_is_checked() {
     // Arrange
-    let ballots = BTreeMap::new();
+    let ballots = OpenBallots::default();
     let rows = OpeningRows::new(
         &ballots,
         ClosingRows::new(Some(Fixtures::point(3, 0))),
@@ -61,7 +61,7 @@ fn opened_of_a_ballot_below_the_close_point_is_closed_once_its_form_is_checked()
 #[test]
 fn opened_of_a_ballot_not_open_and_well_formed_is_none() {
     // Arrange
-    let ballots = BTreeMap::new();
+    let ballots = OpenBallots::default();
 
     // Act
     let refused = OpeningRows::new(&ballots, ClosingRows::new(None), unbounded())
@@ -75,7 +75,7 @@ fn opened_of_a_ballot_not_open_and_well_formed_is_none() {
 #[test]
 fn opened_of_a_ballot_well_formed_keeps_its_electorate_and_thresholds_in_ascending_order() {
     // Arrange
-    let ballots = BTreeMap::new();
+    let ballots = OpenBallots::default();
 
     // Act
     let opened = OpeningRows::new(&ballots, ClosingRows::new(None), unbounded())
@@ -97,7 +97,7 @@ fn opened_of_a_ballot_well_formed_keeps_its_electorate_and_thresholds_in_ascendi
 #[test]
 fn opened_of_an_electorate_above_its_bound_comes_after_its_form_and_before_the_ballot() {
     // Arrange
-    let mut ballots = BTreeMap::new();
+    let mut ballots = OpenBallots::default();
     ballots.insert(Fixtures::ballot(1, 0, 0), held());
     let rows = OpeningRows::new(
         &ballots,
@@ -156,7 +156,7 @@ fn opened_of_an_open_ballot_well_formed_is_already_open() {
 #[test]
 fn opened_of_an_opening_at_full_books_is_books_full_after_the_ballot() {
     // Arrange
-    let mut ballots = BTreeMap::new();
+    let mut ballots = OpenBallots::default();
     ballots.insert(Fixtures::ballot(1, 0, 0), held());
     let rows = OpeningRows::new(
         &ballots,

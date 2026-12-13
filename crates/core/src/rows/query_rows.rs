@@ -5,27 +5,23 @@ use crate::ballot::Ballot;
 use crate::choice::Choice;
 use crate::output::Output;
 use crate::registry::open_ballot::OpenBallot;
+use crate::registry::open_ballots::OpenBallots;
 use crate::rejection::Rejection;
 use crate::rows::bound_rows::BoundRows;
 use crate::rows::closing_rows::ClosingRows;
-use alloc::collections::BTreeMap;
 
 // What the queries answer from the books: one ballot's record, one of its
 // choices' voters or their count -- each refused as closed below the close
 // point, as not open above it, and a choice longer than its bound refused
 // before the books are read -- or the open ballots in canonical order.
 pub struct QueryRows<'a> {
-    ballots: &'a BTreeMap<Ballot, OpenBallot>,
+    ballots: &'a OpenBallots,
     closing: ClosingRows,
     bounding: BoundRows,
 }
 
 impl<'a> QueryRows<'a> {
-    pub fn new(
-        ballots: &'a BTreeMap<Ballot, OpenBallot>,
-        closing: ClosingRows,
-        bounding: BoundRows,
-    ) -> Self {
+    pub fn new(ballots: &'a OpenBallots, closing: ClosingRows, bounding: BoundRows) -> Self {
         Self {
             ballots,
             closing,
@@ -42,7 +38,7 @@ impl<'a> QueryRows<'a> {
 
     pub fn ballots(&self) -> Output {
         Output::BallotsListed {
-            ballots: self.ballots.keys().copied().collect(),
+            ballots: self.ballots.ballots(),
         }
     }
 
@@ -77,6 +73,6 @@ impl<'a> QueryRows<'a> {
         if self.closing.covers(ballot) {
             return Err(Rejection::BallotClosed);
         }
-        self.ballots.get(&ballot).ok_or(Rejection::BallotNotOpen)
+        self.ballots.get(ballot).ok_or(Rejection::BallotNotOpen)
     }
 }
