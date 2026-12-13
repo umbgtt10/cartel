@@ -14,6 +14,14 @@ version it conforms to. The first release is 0.2.0: 0.1.0 on crates.io is the na
 - The memory tier counts the allocations a measured call makes, beside the bytes it holds and their peak: a copy
   made and dropped between two peaks shows there where it does not in bytes.
 
+#### Changed
+- An opening copies its electorate and its thresholds once each, where it copied them twice: the copy sorted to find a
+  repeat, two neighbours equal, is the list the ballot keeps. Four allocations an opening become two; every row,
+  rejection and number as before (`docs/ALLOCATIONS-PLAN.md`, K1).
+- **Breaking,** for code that reaches into the books' parts: `rows::repeats::Repeats` is `rows::ascending::Ascending`,
+  a list copied once in ascending order; `OpenBallot::new` takes the two as `Ascending`; `OpeningRows::opened`
+  answers the ballot to open or the row that refuses it, where `refusal` answered the row alone.
+
 ## [0.9.0] — 2026-12-06
 
 ### Published on crates.io

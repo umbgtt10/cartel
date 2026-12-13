@@ -114,20 +114,21 @@ impl Books {
         number
     }
 
-    // An opening met by the rows in the matrix's order, and the ballot opened
-    // with an empty tally if none refuses it.
+    // An opening met by the rows in the matrix's order, and the ballot they
+    // open, with an empty tally, kept if none refuses it.
     pub fn open(&mut self, ballot: Ballot, electorate: &[u64], thresholds: &[u64]) -> Output {
         let rows = OpeningRows::new(
             &self.ballots,
             ClosingRows::new(self.close_point),
             BoundRows::new(self.bounds),
         );
-        if let Some(rejection) = rows.refusal(ballot, electorate, thresholds) {
-            return Output::CommandRejected(rejection);
+        match rows.opened(ballot, electorate, thresholds) {
+            Ok(opened) => {
+                self.ballots.insert(ballot, opened);
+                Output::BallotOpened
+            }
+            Err(rejection) => Output::CommandRejected(rejection),
         }
-        self.ballots
-            .insert(ballot, OpenBallot::new(electorate, thresholds));
-        Output::BallotOpened
     }
 
     pub fn query_rows(&self) -> QueryRows<'_> {

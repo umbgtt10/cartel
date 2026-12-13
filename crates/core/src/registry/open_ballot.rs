@@ -6,6 +6,7 @@ use crate::ballot_record::BallotRecord;
 use crate::choice::Choice;
 use crate::output::Output;
 use crate::rejection::Rejection;
+use crate::rows::ascending::Ascending;
 use crate::votes::Votes;
 use alloc::vec;
 use alloc::vec::Vec;
@@ -23,10 +24,10 @@ pub struct OpenBallot {
 }
 
 impl OpenBallot {
-    pub fn new(electorate: &[u64], thresholds: &[u64]) -> Self {
+    pub fn new(electorate: Ascending, thresholds: Ascending) -> Self {
         Self {
-            electorate: Self::ascending(electorate),
-            thresholds: Self::ascending(thresholds),
+            electorate: electorate.into_numbers(),
+            thresholds: thresholds.into_numbers(),
             tally: Vec::new(),
         }
     }
@@ -113,12 +114,6 @@ impl OpenBallot {
         self.place(choice)
             .map(|at| self.tally[at].voters.clone())
             .unwrap_or_default()
-    }
-
-    fn ascending(numbers: &[u64]) -> Vec<u64> {
-        let mut ascending = numbers.to_vec();
-        ascending.sort_unstable();
-        ascending
     }
 
     // Where a choice is in the tally, or where it would go.

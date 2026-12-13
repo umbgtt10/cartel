@@ -6,10 +6,11 @@ use cartel::ballot_record::BallotRecord;
 use cartel::output::Output;
 use cartel::registry::open_ballot::OpenBallot;
 use cartel::rejection::Rejection;
+use cartel::rows::ascending::Ascending;
 use cartel::votes::Votes;
 
 fn ballot() -> OpenBallot {
-    OpenBallot::new(&[4, 2, 1, 3], &[3, 1])
+    OpenBallot::new(Ascending::new(&[4, 2, 1, 3]), Ascending::new(&[3, 1]))
 }
 
 #[test]

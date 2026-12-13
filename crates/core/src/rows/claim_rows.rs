@@ -3,7 +3,7 @@
 
 use crate::output::Output;
 use crate::rejection::Rejection;
-use crate::rows::repeats::Repeats;
+use crate::rows::ascending::Ascending;
 use alloc::vec::Vec;
 
 // A claim, answered from what it carries and nothing the books keep: refused
@@ -44,7 +44,7 @@ impl<'a> ClaimRows<'a> {
             reached: counted.len() as u64 >= self.threshold,
             counted,
             outsiders,
-            repeated: Repeats::all(self.voters),
+            repeated: Ascending::new(self.voters).repeats(),
         }
     }
 
@@ -52,7 +52,7 @@ impl<'a> ClaimRows<'a> {
         if self.electorate.is_empty() {
             return Some(Rejection::EmptyElectorate);
         }
-        if let Some(member) = Repeats::lowest(self.electorate) {
+        if let Some(member) = Ascending::new(self.electorate).lowest_repeat() {
             return Some(Rejection::RepeatedMember { member });
         }
         (!(1..=self.electorate.len() as u64).contains(&self.threshold)).then_some(

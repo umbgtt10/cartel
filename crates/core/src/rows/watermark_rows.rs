@@ -4,7 +4,7 @@
 use crate::member_position::MemberPosition;
 use crate::output::Output;
 use crate::rejection::Rejection;
-use crate::rows::repeats::Repeats;
+use crate::rows::ascending::Ascending;
 use alloc::vec::Vec;
 
 // A measure, answered from the positions it is given and nothing the books
@@ -27,7 +27,7 @@ impl<'a> WatermarkRows<'a> {
 
     pub fn answer(&self) -> Output {
         let members: Vec<u64> = self.positions.iter().map(|given| given.member).collect();
-        if let Some(member) = Repeats::lowest(&members) {
+        if let Some(member) = Ascending::new(&members).lowest_repeat() {
             return Output::CommandRejected(Rejection::RepeatedMember { member });
         }
         if !(1..=members.len() as u64).contains(&self.threshold) {

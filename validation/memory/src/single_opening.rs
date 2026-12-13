@@ -12,9 +12,11 @@ use cartel::no_op_observer::NoOpObserver;
 use cartel::origin::Origin;
 
 // One opening measured alone: a first ballot opened over the members given, a
-// majority its threshold, then a second like it with the counter running from
-// before its command is made -- the command freed as it is answered, so what
-// the counter shows after is what the books keep of the second ballot.
+// majority its threshold, then a second like it with the counter running. For
+// what the books keep, from before its command is made -- the command freed as
+// it is answered, so what the counter shows after is what the books keep of
+// the second ballot; for the allocations it makes, from once its command is
+// made, so they are the opening's own.
 pub struct SingleOpening<'a> {
     counter: &'a dyn AllocationCounter,
     members: u64,
@@ -27,6 +29,26 @@ impl<'a> SingleOpening<'a> {
 
     // What the books hold of the second ballot once it is open.
     pub fn held(&self) -> isize {
+        let mut cartel = self.first_opened();
+        self.counter.start();
+        let _ = cartel.process(self.opening(2));
+        let held = self.counter.live();
+        self.counter.stop();
+        held
+    }
+
+    // How many allocations the second opening makes.
+    pub fn made(&self) -> u64 {
+        let mut cartel = self.first_opened();
+        let opening = self.opening(2);
+        self.counter.start();
+        let _ = cartel.process(opening);
+        let made = self.counter.allocations();
+        self.counter.stop();
+        made
+    }
+
+    fn first_opened(&self) -> Cartel {
         let mut cartel = Cartel::new(
             Origin::Fresh(Fresh {
                 instance: InstanceId {
@@ -38,11 +60,7 @@ impl<'a> SingleOpening<'a> {
             Box::new(NoOpObserver),
         );
         let _ = cartel.process(self.opening(1));
-        self.counter.start();
-        let _ = cartel.process(self.opening(2));
-        let held = self.counter.live();
-        self.counter.stop();
-        held
+        cartel
     }
 
     fn opening(&self, question: u64) -> Command {
