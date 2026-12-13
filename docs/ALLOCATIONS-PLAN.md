@@ -1,7 +1,7 @@
 # Allocations plan -- Cartel's part
 
-**Status:** agreed 2026-12-13, nothing built yet. The owner answered every question as recommended, and agreed one
-release for all four tracks (section 7):
+**Status:** agreed 2026-12-13, and built the same day on branch `allocations`, slices 0 to 4, released as 0.10.0
+(section 7). The owner answered every question as recommended, and agreed one release for all four tracks:
 
 - **Q11:** (a) one buffer.
 - **Q12:** (a) K3 is measured, then built only if the books' tree is at least 10% of Cartel's bytes at IBFT's peak,
