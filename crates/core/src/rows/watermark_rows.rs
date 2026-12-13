@@ -4,8 +4,6 @@
 use crate::member_position::MemberPosition;
 use crate::output::Output;
 use crate::rejection::Rejection;
-use crate::rows::ascending::Ascending;
-use alloc::vec::Vec;
 
 // A measure, answered from the positions it is given and nothing the books
 // keep: refused if they name a member twice or the threshold is out of range,
@@ -25,20 +23,30 @@ impl<'a> WatermarkRows<'a> {
         }
     }
 
+    // The positions copied once and sorted by member, where a member named
+    // twice is two neighbours equal; then the same copy partly ordered by
+    // position, from the highest down, as far as the threshold's place.
     pub fn answer(&self) -> Output {
-        let members: Vec<u64> = self.positions.iter().map(|given| given.member).collect();
-        if let Some(member) = Ascending::new(&members).lowest_repeat() {
-            return Output::CommandRejected(Rejection::RepeatedMember { member });
+        let mut given = self.positions.to_vec();
+        given.sort_unstable_by_key(|at| at.member);
+        if let Some(pair) = given
+            .windows(2)
+            .find(|pair| pair[0].member == pair[1].member)
+        {
+            return Output::CommandRejected(Rejection::RepeatedMember {
+                member: pair[0].member,
+            });
         }
-        if !(1..=members.len() as u64).contains(&self.threshold) {
+        if !(1..=given.len() as u64).contains(&self.threshold) {
             return Output::CommandRejected(Rejection::ThresholdOutOfRange {
                 threshold: self.threshold,
             });
         }
-        let mut reached: Vec<u64> = self.positions.iter().map(|given| given.position).collect();
-        reached.sort_unstable_by(|first, second| second.cmp(first));
+        let place = (self.threshold - 1) as usize;
+        let (_, reached, _) = given
+            .select_nth_unstable_by(place, |first, second| second.position.cmp(&first.position));
         Output::WatermarkMeasured {
-            position: reached[(self.threshold - 1) as usize],
+            position: reached.position,
         }
     }
 }

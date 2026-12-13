@@ -18,6 +18,12 @@ version it conforms to. The first release is 0.2.0: 0.1.0 on crates.io is the na
 - An opening copies its electorate and its thresholds once each, where it copied them twice: the copy sorted to find a
   repeat, two neighbours equal, is the list the ballot keeps. Four allocations an opening become two; every row,
   rejection and number as before (`docs/ALLOCATIONS-PLAN.md`, K1).
+- A measure copies its positions once, where it made three lists: sorted by member, a member named twice is two
+  neighbours equal, and the same copy is then partly ordered by position as far as the threshold's place. A claim
+  copies its electorate once and its voters once, where it made three working copies: the voters' copy gives the
+  repeats, then is made each once and kept as the members counted, a member found by a binary search of the
+  electorate's copy. A measure's three allocations become one; a claim by members alone, five become two. Every row,
+  rejection and answer as before (`docs/ALLOCATIONS-PLAN.md`, K2).
 - **Breaking,** for code that reaches into the books' parts: `rows::repeats::Repeats` is `rows::ascending::Ascending`,
   a list copied once in ascending order; `OpenBallot::new` takes the two as `Ascending`; `OpeningRows::opened`
   answers the ballot to open or the row that refuses it, where `refusal` answered the row alone.

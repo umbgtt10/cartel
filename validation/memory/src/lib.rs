@@ -15,6 +15,7 @@ pub mod counting_allocator;
 pub mod flood_profile;
 pub mod memory_profile;
 pub mod side_by_side_questions;
+pub mod single_answer;
 pub mod single_opening;
 pub mod single_read;
 pub mod single_vote;

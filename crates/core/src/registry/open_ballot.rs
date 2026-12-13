@@ -18,16 +18,16 @@ use alloc::vec::Vec;
 // choices are few, and a list holds them in the bytes they take, where a tree
 // holds a node of eleven for the first of them.
 pub struct OpenBallot {
-    electorate: Vec<u64>,
-    thresholds: Vec<u64>,
+    electorate: Ascending,
+    thresholds: Ascending,
     tally: Vec<Votes>,
 }
 
 impl OpenBallot {
     pub fn new(electorate: Ascending, thresholds: Ascending) -> Self {
         Self {
-            electorate: electorate.into_numbers(),
-            thresholds: thresholds.into_numbers(),
+            electorate,
+            thresholds,
             tally: Vec::new(),
         }
     }
@@ -46,7 +46,7 @@ impl OpenBallot {
                     at,
                     Votes {
                         choice: choice.clone(),
-                        voters: Vec::with_capacity(self.electorate.len()),
+                        voters: Vec::with_capacity(self.electorate.numbers().len()),
                     },
                 );
                 at
@@ -55,7 +55,7 @@ impl OpenBallot {
         let voters = &mut self.tally[at].voters;
         voters.insert(voters.partition_point(|voter| *voter < member), member);
         let count = voters.len() as u64;
-        if self.thresholds.binary_search(&count).is_ok() {
+        if self.thresholds.contains(count) {
             Output::QuorumReached {
                 count,
                 thresholds: vec![count],
@@ -74,14 +74,14 @@ impl OpenBallot {
     }
 
     pub fn is_member(&self, member: u64) -> bool {
-        self.electorate.binary_search(&member).is_ok()
+        self.electorate.contains(member)
     }
 
     pub fn record(&self, ballot: Ballot) -> BallotRecord {
         BallotRecord {
             ballot,
-            electorate: self.electorate.clone(),
-            thresholds: self.thresholds.clone(),
+            electorate: self.electorate.numbers().to_vec(),
+            thresholds: self.thresholds.numbers().to_vec(),
             tally: self.tally.clone(),
         }
     }

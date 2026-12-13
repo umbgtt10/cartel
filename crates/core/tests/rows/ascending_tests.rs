@@ -4,15 +4,27 @@
 use cartel::rows::ascending::Ascending;
 
 #[test]
-fn into_numbers_of_numbers_given_in_any_order_is_them_in_ascending_order() {
+fn contains_of_numbers_is_whether_a_number_is_among_them() {
     // Arrange
-    let ascending = Ascending::new(&[9, 5, 3, 5, 1]);
+    let ascending = Ascending::new(&[9, 5, 3, 7]);
 
     // Act
-    let numbers = ascending.into_numbers();
+    let contained = [0, 3, 4, 5, 9, 10].map(|number| ascending.contains(number));
 
     // Assert
-    assert_eq!(numbers, vec![1, 3, 5, 5, 9]);
+    assert_eq!(contained, [false, true, false, true, true, false]);
+}
+
+#[test]
+fn into_distinct_of_numbers_given_more_than_once_is_each_once_in_ascending_order() {
+    // Arrange
+    let ascending = Ascending::new(&[9, 5, 3, 5, 3, 9, 1]);
+
+    // Act
+    let distinct = ascending.into_distinct();
+
+    // Assert
+    assert_eq!(distinct, vec![1, 3, 5, 9]);
 }
 
 #[test]
@@ -49,4 +61,16 @@ fn repeats_of_numbers_is_every_one_given_more_than_once_in_ascending_order() {
 
     // Assert
     assert_eq!(all, [vec![3, 5, 9], Vec::new()]);
+}
+
+#[test]
+fn numbers_of_numbers_given_in_any_order_is_them_in_ascending_order() {
+    // Arrange
+    let ascending = Ascending::new(&[9, 5, 3, 5, 1]);
+
+    // Act
+    let numbers = ascending.numbers();
+
+    // Assert
+    assert_eq!(numbers, [1, 3, 5, 5, 9]);
 }
