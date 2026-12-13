@@ -98,6 +98,10 @@ impl SpecWriter {
                 "ballot": Self::ballot(ballot),
                 "choice": Self::choice(choice),
             }}),
+            Command::CountVoters { ballot, choice } => json!({"CountVoters": {
+                "ballot": Self::ballot(ballot),
+                "choice": Self::choice(choice),
+            }}),
             Command::ListBallots => json!({"ListBallots": {}}),
             Command::ShowBooks => json!({"ShowBooks": {}}),
         }
@@ -196,6 +200,9 @@ impl SpecWriter {
             Output::BallotShown(record) => json!({"BallotShown": {"record": Self::record(record)}}),
             Output::VotersShown { voters } => {
                 json!({"VotersShown": {"voters": Self::numbers(voters)}})
+            }
+            Output::VotersCounted { count } => {
+                json!({"VotersCounted": {"count": Self::number(*count)}})
             }
             Output::BallotsListed { ballots } => {
                 json!({"BallotsListed": {"ballots": ballots.iter().map(Self::ballot).collect::<Vec<Value>>()}})

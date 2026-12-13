@@ -66,6 +66,10 @@ impl SpecReader {
                 ballot: Self::ballot(&payload["ballot"]),
                 choice: Self::choice(&payload["choice"]),
             },
+            "CountVoters" => Command::CountVoters {
+                ballot: Self::ballot(&payload["ballot"]),
+                choice: Self::choice(&payload["choice"]),
+            },
             "ListBallots" => Command::ListBallots,
             "ShowBooks" => Command::ShowBooks,
             other => panic!("no command named {other}"),

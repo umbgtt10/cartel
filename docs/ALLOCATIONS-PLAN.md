@@ -1,7 +1,7 @@
 # Allocations plan -- Cartel's part
 
-**Status:** agreed 2026-12-13, nothing built yet. The owner answered every question as recommended, and agreed one
-release for all four tracks (section 7):
+**Status:** agreed 2026-12-13, and built the same day on branch `allocations`, slices 0 to 4, released as 0.10.0
+(section 7). The owner answered every question as recommended, and agreed one release for all four tracks:
 
 - **Q11:** (a) one buffer.
 - **Q12:** (a) K3 is measured, then built only if the books' tree is at least 10% of Cartel's bytes at IBFT's peak,
@@ -138,6 +138,12 @@ behaviour changes, so the specification is untouched. The crate's version is a b
 **Where.** `crates/core/src/registry/books.rs`, `crates/core/src/rows/opening_rows.rs`,
 `crates/core/src/rows/query_rows.rs`, and what reads the books' ballots in order: `ListBallots`, the checkpoint,
 closing below a point.
+
+**Measured, 2026-12-13: built.** At the peak of IBFT's hundred blocks on seven nodes, the tree's leaves were 15,008
+of Cartel's 17,088 bytes (87.8%), against the 10% that builds it; 14 of its 20,314 allocations, made once and kept.
+Each IBFT tally holds one ballot at a time at that peak, where a leaf holds room for eleven. Built as
+`OpenBallots`, a list sorted by ballot that grows one place at a time: through IBFT, every profile's peak falls by
+13,664 bytes, allocations and reallocations unchanged. A list that doubles saves 9,632; one place at a time is kept.
 
 ---
 

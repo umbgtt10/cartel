@@ -6,6 +6,7 @@ use crate::ballot_record::BallotRecord;
 use crate::choice::Choice;
 use crate::output::Output;
 use crate::rejection::Rejection;
+use crate::rows::ascending::Ascending;
 use crate::votes::Votes;
 use alloc::vec;
 use alloc::vec::Vec;
@@ -17,16 +18,16 @@ use alloc::vec::Vec;
 // choices are few, and a list holds them in the bytes they take, where a tree
 // holds a node of eleven for the first of them.
 pub struct OpenBallot {
-    electorate: Vec<u64>,
-    thresholds: Vec<u64>,
+    electorate: Ascending,
+    thresholds: Ascending,
     tally: Vec<Votes>,
 }
 
 impl OpenBallot {
-    pub fn new(electorate: &[u64], thresholds: &[u64]) -> Self {
+    pub fn new(electorate: Ascending, thresholds: Ascending) -> Self {
         Self {
-            electorate: Self::ascending(electorate),
-            thresholds: Self::ascending(thresholds),
+            electorate,
+            thresholds,
             tally: Vec::new(),
         }
     }
@@ -45,7 +46,7 @@ impl OpenBallot {
                     at,
                     Votes {
                         choice: choice.clone(),
-                        voters: Vec::with_capacity(self.electorate.len()),
+                        voters: Vec::with_capacity(self.electorate.numbers().len()),
                     },
                 );
                 at
@@ -54,7 +55,7 @@ impl OpenBallot {
         let voters = &mut self.tally[at].voters;
         voters.insert(voters.partition_point(|voter| *voter < member), member);
         let count = voters.len() as u64;
-        if self.thresholds.binary_search(&count).is_ok() {
+        if self.thresholds.contains(count) {
             Output::QuorumReached {
                 count,
                 thresholds: vec![count],
@@ -73,14 +74,14 @@ impl OpenBallot {
     }
 
     pub fn is_member(&self, member: u64) -> bool {
-        self.electorate.binary_search(&member).is_ok()
+        self.electorate.contains(member)
     }
 
     pub fn record(&self, ballot: Ballot) -> BallotRecord {
         BallotRecord {
             ballot,
-            electorate: self.electorate.clone(),
-            thresholds: self.thresholds.clone(),
+            electorate: self.electorate.numbers().to_vec(),
+            thresholds: self.thresholds.numbers().to_vec(),
             tally: self.tally.clone(),
         }
     }
@@ -101,18 +102,18 @@ impl OpenBallot {
         }
     }
 
+    // How many voters a choice has: none for a choice no member voted for.
+    pub fn voter_count(&self, choice: &Choice) -> u64 {
+        self.place(choice)
+            .map_or(0, |at| self.tally[at].voters.len() as u64)
+    }
+
     // A choice's voters in ascending order: none for a choice no member voted
     // for, which the tally does not hold.
     pub fn voters(&self, choice: &Choice) -> Vec<u64> {
         self.place(choice)
             .map(|at| self.tally[at].voters.clone())
             .unwrap_or_default()
-    }
-
-    fn ascending(numbers: &[u64]) -> Vec<u64> {
-        let mut ascending = numbers.to_vec();
-        ascending.sort_unstable();
-        ascending
     }
 
     // Where a choice is in the tally, or where it would go.

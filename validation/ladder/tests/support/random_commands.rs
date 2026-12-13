@@ -90,6 +90,8 @@ impl RandomCommands {
             1 => Self::ballot().prop_map(|ballot| Command::ShowBallot { ballot }),
             1 => (Self::ballot(), Self::choice())
                 .prop_map(|(ballot, choice)| Command::ShowVoters { ballot, choice }),
+            1 => (Self::ballot(), Self::choice())
+                .prop_map(|(ballot, choice)| Command::CountVoters { ballot, choice }),
             1 => Just(Command::ListBallots),
             1 => Just(Command::ShowBooks),
         ]

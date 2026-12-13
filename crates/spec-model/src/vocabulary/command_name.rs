@@ -13,6 +13,7 @@ pub enum CommandName {
     ExamineClaim,
     ShowBallot,
     ShowVoters,
+    CountVoters,
     ListBallots,
     ShowBooks,
 }
@@ -29,6 +30,7 @@ impl CommandName {
             (CommandName::ExamineClaim, "ExamineClaim"),
             (CommandName::ShowBallot, "ShowBallot"),
             (CommandName::ShowVoters, "ShowVoters"),
+            (CommandName::CountVoters, "CountVoters"),
             (CommandName::ListBallots, "ListBallots"),
             (CommandName::ShowBooks, "ShowBooks"),
         ],

@@ -88,6 +88,10 @@ fn probes() -> Vec<Command> {
                     ballot: *ballot,
                     choice: Choice::new(&[0xaa]),
                 },
+                Command::CountVoters {
+                    ballot: *ballot,
+                    choice: Choice::new(&[0xaa]),
+                },
                 Command::CloseBallot { ballot: *ballot },
             ]
         })

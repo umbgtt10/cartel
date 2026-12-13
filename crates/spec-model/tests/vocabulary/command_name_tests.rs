@@ -25,6 +25,7 @@ fn spelling_of_every_command_is_its_name() {
             "ExamineClaim",
             "ShowBallot",
             "ShowVoters",
+            "CountVoters",
             "ListBallots",
             "ShowBooks"
         ]

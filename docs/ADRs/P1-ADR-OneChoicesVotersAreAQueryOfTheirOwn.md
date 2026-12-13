@@ -1,6 +1,7 @@
 # P1-ADR-OneChoicesVotersAreAQueryOfTheirOwn
 
-- **Status:** Accepted, the owner's word of 2026-12-06
+- **Status:** Accepted, the owner's word of 2026-12-06; amended 2026-12-13, the owner's word: their count, a query
+  of its own too
 - **Date:** 2026-12-06
 - **Priority:** P1 (derived)
 
@@ -44,8 +45,8 @@ checkpoint field; every released vector answers as it did.
 **A read that borrows the books,** one choice's voters by reference outside `process`. Rejected while a narrower
 query serves: it amends `P1-ADR-OneEntryPointOneOutput` and `P1-ADR-EveryCallIsObserved`, for one allocation a read.
 
-**The count alone,** answering how many voters and no names. Not built: IBFT names the voters in its certificates.
-It stays a form a protocol may ask for, as a further query.
+**The count alone,** answering how many voters and no names. Not built in 0.8.0, when IBFT named the voters in its
+certificates and asked for nothing less; built in 0.10.0 once it did (see the amendment below).
 
 **Answering a choice too long with no voters.** True, since no such choice is ever counted, but the command's own
 size is checked first for every command that carries one; a vote carrying it is refused, and so is a read.
@@ -67,6 +68,19 @@ receipt says so (`QuorumReached`). The count is the number of voters shown.
 - The random sequences, and so the properties and replay, carry `ShowVoters`.
 - The memory tier: a read of one choice's voters holds their list and nothing else, and none for a choice no member
   voted for; the busy run's queries, `ShowVoters` among them, hold nothing.
+
+## Amendment, 2026-12-13: the count
+
+IBFT asks for a key's voters on every vote it accepts, to know whether they reach its quorum yet, and needs their
+names only once they do. `CountVoters { ballot, choice }` answers `VotersCounted { count }`: how many voters
+`ShowVoters` would name, zero for a choice no member voted for. It is a query as `ShowVoters` is -- numbered,
+observed, changing nothing but the receipt number -- with the same rows in the same order: `choice-too-long`,
+`ballot-closed`, `ballot-not-open`, then its own, `voters-counted`. The specification's 0.8.0; it allocates nothing.
+The two ADRs this one keeps stand, and the log still shows the question.
+
+**Enforcement:** the matrix's rows, three serving it and `voters-counted`; vectors 130 to 136, one of them asking
+both queries of the same books side by side; the exhaustive matrix asks it as it asks `ShowVoters`; the random
+sequences carry it; the memory tier holds a count of three voters to nothing at all.
 
 ## Related
 

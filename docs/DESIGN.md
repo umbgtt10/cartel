@@ -159,6 +159,7 @@ and the check order; this is the shape.
 | `ExamineClaim { electorate, threshold, voters }` | `ClaimExamined { counted, outsiders, repeated, reached }` |
 | `ShowBallot { ballot }` | `BallotShown` |
 | `ShowVoters { ballot, choice }` | `VotersShown { voters }` |
+| `CountVoters { ballot, choice }` | `VotersCounted { count }` |
 | `ListBallots` | `BallotsListed` |
 | `ShowBooks` | `BooksShown`, the checkpoint |
 
@@ -169,7 +170,7 @@ Every refusal is one output carrying a specific rejection:
 | opening a ballot | empty electorate, repeated member, threshold out of range, repeated threshold, electorate too large, below the close point, already open, books full |
 | casting a vote | choice too long, below the close point, not open, not a member, already counted, an equivocation carrying the choice counted (the choice offered is the command's) |
 | showing a ballot | below the close point, not open |
-| showing a choice's voters | choice too long, below the close point, not open |
+| showing a choice's voters, or counting them | choice too long, below the close point, not open |
 | closing | at or behind the close point, carrying it |
 | closing one ballot | below the close point, not open |
 | measuring a watermark | repeated member, threshold out of range |
@@ -330,3 +331,22 @@ The voters come in ascending order, none for a choice no member voted for. It ch
 
 **What it keeps.** Every call stays a command, numbered and observed: a read that borrows the books, outside
 `process`, would save one allocation more a read and amend two ADRs, and the log would no longer show the question.
+
+## 12. Settled for release 0.10.0: a choice's voters counted
+
+**The owner's word, 2026-12-13,** on `docs/ALLOCATIONS-PLAN.md`'s K4; built for the crate's 0.10.0 and the
+specification's 0.8.0, recorded as an amendment to
+[`P1-ADR-OneChoicesVotersAreAQueryOfTheirOwn`](ADRs/P1-ADR-OneChoicesVotersAreAQueryOfTheirOwn.md).
+
+**Why.** IBFT asks for a key's voters on every vote it accepts, to know whether they reach its quorum, and needs
+their names only once they do, to name them in a certificate. `ShowVoters` answers the names: 7,700 lists in IBFT's
+hundred blocks on seven nodes.
+
+**What.** One command, one output, no rejection of its own, and the rows `ShowVoters` has:
+
+| command | rows, in order | output |
+|---|---|---|
+| `CountVoters { ballot, choice }` | `choice-too-long`; `ballot-closed`, below the close point; `ballot-not-open`; `voters-counted` | `VotersCounted { count }` |
+
+The count is how many voters `ShowVoters` would name, zero for a choice no member voted for. It changes nothing but
+the receipt number and allocates nothing.

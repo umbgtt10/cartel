@@ -3,7 +3,7 @@
 
 use crate::output::Output;
 use crate::rejection::Rejection;
-use crate::rows::repeats::Repeats;
+use crate::rows::ascending::Ascending;
 use alloc::vec::Vec;
 
 // A claim, answered from what it carries and nothing the books keep: refused
@@ -27,38 +27,49 @@ impl<'a> ClaimRows<'a> {
     }
 
     pub fn answer(&self) -> Output {
-        match self.refusal() {
-            Some(rejection) => Output::CommandRejected(rejection),
-            None => self.facts(),
+        match self.members() {
+            Ok(members) => self.facts(&members),
+            Err(rejection) => Output::CommandRejected(rejection),
         }
     }
 
-    fn facts(&self) -> Output {
-        let mut distinct = self.voters.to_vec();
-        distinct.sort_unstable();
-        distinct.dedup();
-        let (counted, outsiders): (Vec<u64>, Vec<u64>) = distinct
-            .into_iter()
-            .partition(|voter| self.electorate.contains(voter));
+    // The voters copied once, in ascending order: the repeats read from the
+    // copy, then the copy made each once and kept as the members counted, the
+    // outsiders taken out of it first.
+    fn facts(&self, members: &Ascending) -> Output {
+        let voters = Ascending::new(self.voters);
+        let repeated = voters.repeats();
+        let mut counted = voters.into_distinct();
+        let outsiders: Vec<u64> = counted
+            .iter()
+            .copied()
+            .filter(|voter| !members.contains(*voter))
+            .collect();
+        counted.retain(|voter| members.contains(*voter));
         Output::ClaimExamined {
             reached: counted.len() as u64 >= self.threshold,
             counted,
             outsiders,
-            repeated: Repeats::all(self.voters),
+            repeated,
         }
     }
 
-    fn refusal(&self) -> Option<Rejection> {
+    // The electorate copied once, in ascending order, if the claim is not
+    // refused: the copy that shows no repeat is the one a voter is searched in.
+    fn members(&self) -> Result<Ascending, Rejection> {
         if self.electorate.is_empty() {
-            return Some(Rejection::EmptyElectorate);
+            return Err(Rejection::EmptyElectorate);
         }
-        if let Some(member) = Repeats::lowest(self.electorate) {
-            return Some(Rejection::RepeatedMember { member });
+        let members = Ascending::new(self.electorate);
+        if let Some(member) = members.lowest_repeat() {
+            return Err(Rejection::RepeatedMember { member });
         }
-        (!(1..=self.electorate.len() as u64).contains(&self.threshold)).then_some(
-            Rejection::ThresholdOutOfRange {
+        if (1..=self.electorate.len() as u64).contains(&self.threshold) {
+            Ok(members)
+        } else {
+            Err(Rejection::ThresholdOutOfRange {
                 threshold: self.threshold,
-            },
-        )
+            })
+        }
     }
 }

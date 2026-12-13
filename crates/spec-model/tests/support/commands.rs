@@ -90,6 +90,14 @@ impl Commands {
         }
     }
 
+    pub fn count_voters(key: BallotKey, choice: &[u8]) -> Command {
+        Command {
+            ballot: Some(key),
+            choice: Some(States::choice(choice)),
+            ..Self::of(CommandName::CountVoters)
+        }
+    }
+
     pub fn show_voters(key: BallotKey, choice: &[u8]) -> Command {
         Command {
             ballot: Some(key),

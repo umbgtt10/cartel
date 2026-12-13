@@ -3,3 +3,4 @@
 
 pub mod books;
 pub mod open_ballot;
+pub mod open_ballots;

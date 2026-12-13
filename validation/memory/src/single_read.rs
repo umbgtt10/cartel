@@ -21,16 +21,26 @@ const HASH: [u8; 32] = [0xaa; 32];
 
 // One read measured alone: a ballot opened over the members given, every one
 // of them its threshold, the first members' votes for a 32-byte choice
-// counted, then that choice's voters asked for with the counter running --
-// the query made before, so what the counter sees is the books' answer alone.
+// counted, then that choice asked about -- its voters, or their count -- with
+// the counter running: the query made before, so what the counter sees is the
+// books' answer alone.
 pub struct SingleRead<'a> {
     counter: &'a dyn AllocationCounter,
     members: u64,
+    asked: fn(Ballot, Choice) -> Command,
 }
 
 impl<'a> SingleRead<'a> {
-    pub fn new(counter: &'a dyn AllocationCounter, members: u64) -> Self {
-        Self { counter, members }
+    pub fn new(
+        counter: &'a dyn AllocationCounter,
+        members: u64,
+        asked: fn(Ballot, Choice) -> Command,
+    ) -> Self {
+        Self {
+            counter,
+            members,
+            asked,
+        }
     }
 
     // The most the books held, while the read was answered, above what they
@@ -58,10 +68,7 @@ impl<'a> SingleRead<'a> {
                 choice: Self::choice(),
             });
         }
-        let read = Command::ShowVoters {
-            ballot: BALLOT,
-            choice: Self::choice(),
-        };
+        let read = (self.asked)(BALLOT, Self::choice());
         self.counter.start();
         let _ = cartel.process(read);
         let rise = self.counter.peak();

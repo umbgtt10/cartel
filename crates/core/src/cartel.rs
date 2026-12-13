@@ -58,6 +58,9 @@ impl Cartel {
             } => ClaimRows::new(electorate, *threshold, voters).answer(),
             Command::ShowBallot { ballot } => self.books.query_rows().ballot(*ballot),
             Command::ShowVoters { ballot, choice } => self.books.voters(*ballot, choice),
+            Command::CountVoters { ballot, choice } => {
+                self.books.query_rows().voter_count(*ballot, choice)
+            }
             Command::ListBallots => self.books.query_rows().ballots(),
             Command::ShowBooks => Output::BooksShown(self.books.checkpoint()),
         };

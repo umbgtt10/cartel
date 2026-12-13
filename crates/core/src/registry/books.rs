@@ -8,14 +8,12 @@ use crate::choice::Choice;
 use crate::close_point::ClosePoint;
 use crate::instance_id::InstanceId;
 use crate::output::Output;
-use crate::registry::open_ballot::OpenBallot;
+use crate::registry::open_ballots::OpenBallots;
 use crate::rejection::Rejection;
 use crate::rows::bound_rows::BoundRows;
 use crate::rows::closing_rows::ClosingRows;
 use crate::rows::opening_rows::OpeningRows;
 use crate::rows::query_rows::QueryRows;
-use alloc::collections::BTreeMap;
-use core::mem::replace;
 
 // The books: the open ballots in canonical order, the close point, and the
 // calls counted, within the bounds given. A command meets the rows before it
@@ -24,7 +22,7 @@ pub struct Books {
     instance: InstanceId,
     bounds: Bounds,
     close_point: Option<ClosePoint>,
-    ballots: BTreeMap<Ballot, OpenBallot>,
+    ballots: OpenBallots,
     next_receipt: u64,
 }
 
@@ -34,7 +32,7 @@ impl Books {
             instance,
             bounds,
             close_point: None,
-            ballots: BTreeMap::new(),
+            ballots: OpenBallots::default(),
             next_receipt: 1,
         }
     }
@@ -49,13 +47,9 @@ impl Books {
         if ClosingRows::new(self.close_point).covers(ballot) {
             return Output::CommandRejected(Rejection::BallotClosed);
         }
-        let Some(open) = self.ballots.get_mut(&ballot) else {
-            return Output::CommandRejected(Rejection::BallotNotOpen);
-        };
-        match open.refusal(member, choice) {
-            Some(rejection) => Output::CommandRejected(rejection),
-            None => open.count(member, choice),
-        }
+        self.ballots
+            .cast(ballot, member, choice)
+            .unwrap_or(Output::CommandRejected(Rejection::BallotNotOpen))
     }
 
     // The books as they stand: what ShowBooks answers.
@@ -64,11 +58,7 @@ impl Books {
             instance: self.instance,
             bounds: self.bounds,
             close_point: self.close_point,
-            ballots: self
-                .ballots
-                .iter()
-                .map(|(ballot, open)| open.record(*ballot))
-                .collect(),
+            ballots: self.ballots.records(),
             next_receipt: self.next_receipt,
         }
     }
@@ -76,21 +66,18 @@ impl Books {
     // A close: refused at or behind the close point; otherwise every ballot
     // below the new point closed and named, and the point moved to it. The
     // ballots below it are exactly those before its question and round's
-    // first phase, so the map splits there.
+    // first phase, so the list is cut there.
     pub fn close(&mut self, before: ClosePoint) -> Output {
         if let Some(rejection) = ClosingRows::new(self.close_point).refusal(before) {
             return Output::CommandRejected(rejection);
         }
-        let kept = self.ballots.split_off(&Ballot {
+        let closed = self.ballots.close_below(Ballot {
             question: before.question,
             round: before.round,
             phase: 0,
         });
-        let closed = replace(&mut self.ballots, kept);
         self.close_point = Some(before);
-        Output::BallotsClosed {
-            ballots: closed.into_keys().collect(),
-        }
+        Output::BallotsClosed { ballots: closed }
     }
 
     // A close of one ballot: refused as closed below the close point, and as
@@ -101,7 +88,7 @@ impl Books {
             return Output::CommandRejected(Rejection::BallotClosed);
         }
         self.ballots
-            .remove(&ballot)
+            .remove(ballot)
             .map_or(Output::CommandRejected(Rejection::BallotNotOpen), |_| {
                 Output::BallotForgotten
             })
@@ -114,32 +101,34 @@ impl Books {
         number
     }
 
-    // An opening met by the rows in the matrix's order, and the ballot opened
-    // with an empty tally if none refuses it.
+    // An opening met by the rows in the matrix's order, and the ballot they
+    // open, with an empty tally, kept if none refuses it.
     pub fn open(&mut self, ballot: Ballot, electorate: &[u64], thresholds: &[u64]) -> Output {
         let rows = OpeningRows::new(
             &self.ballots,
             ClosingRows::new(self.close_point),
             BoundRows::new(self.bounds),
         );
-        if let Some(rejection) = rows.refusal(ballot, electorate, thresholds) {
-            return Output::CommandRejected(rejection);
+        match rows.opened(ballot, electorate, thresholds) {
+            Ok(opened) => {
+                self.ballots.insert(ballot, opened);
+                Output::BallotOpened
+            }
+            Err(rejection) => Output::CommandRejected(rejection),
         }
-        self.ballots
-            .insert(ballot, OpenBallot::new(electorate, thresholds));
-        Output::BallotOpened
     }
 
     pub fn query_rows(&self) -> QueryRows<'_> {
-        QueryRows::new(&self.ballots, ClosingRows::new(self.close_point))
+        QueryRows::new(
+            &self.ballots,
+            ClosingRows::new(self.close_point),
+            BoundRows::new(self.bounds),
+        )
     }
 
     // One choice's voters: a choice longer than its bound refused before the
     // books are read, as a vote carrying it is, and then the query's rows.
     pub fn voters(&self, ballot: Ballot, choice: &Choice) -> Output {
-        if let Some(rejection) = BoundRows::new(self.bounds).choice(choice) {
-            return Output::CommandRejected(rejection);
-        }
         self.query_rows().voters(ballot, choice)
     }
 }

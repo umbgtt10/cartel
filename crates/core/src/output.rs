@@ -37,6 +37,9 @@ pub enum Output {
     VotersShown {
         voters: Vec<u64>,
     },
+    VotersCounted {
+        count: u64,
+    },
     BallotsListed {
         ballots: Vec<Ballot>,
     },

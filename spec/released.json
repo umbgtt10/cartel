@@ -644,6 +644,41 @@
    "id": "129-a-choice-longer-than-a-hash-is-counted-as-any-other",
    "version": "0.7.1",
    "sha256": "a343f3c2229023c1c2d58c3d245b43898fb828eb6216de37ae29483d8f34769a"
+  },
+  {
+   "id": "130-count-the-voters-of-one-choice",
+   "version": "0.8.0",
+   "sha256": "ec0d566ebcaed09fbf2c23471e89ed03d11e493114806d829981006f1015bd50"
+  },
+  {
+   "id": "131-a-choice-no-one-voted-for-counts-zero",
+   "version": "0.8.0",
+   "sha256": "edec149fac61328621cebba2267078d0d19e026ef44acc2a3e792bfd2ded9fa8"
+  },
+  {
+   "id": "132-counting-the-voters-of-a-ballot-not-open-is-refused",
+   "version": "0.8.0",
+   "sha256": "81a78102dfd3e39f6df3fd02ec9e9e5267be1e91a18a5bbc866fac8b09b29f5a"
+  },
+  {
+   "id": "133-counting-voters-below-the-point-is-refused-as-closed",
+   "version": "0.8.0",
+   "sha256": "e820a20c862c2869571a3a38ee11488b03d5aec38888bd6d554cfa1c5b26b461"
+  },
+  {
+   "id": "134-a-choice-too-long-is-refused-before-it-is-counted",
+   "version": "0.8.0",
+   "sha256": "b07c89f77b8774b197f1b093691463f1a4d78d37bb58eebcdab07e36958310c0"
+  },
+  {
+   "id": "135-the-count-is-the-voters-shown",
+   "version": "0.8.0",
+   "sha256": "11fd532b67b230545e4a3d0e1eb00b0b700094196452e9fd76daa53af8c06624"
+  },
+  {
+   "id": "136-each-ballot-counts-its-own-voters",
+   "version": "0.8.0",
+   "sha256": "91ce4ca1a6c55813ba57cfbe32ddcae9fca4743eef655372221986029586802b"
   }
  ]
 }

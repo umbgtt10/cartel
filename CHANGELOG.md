@@ -5,6 +5,51 @@ version it conforms to. The first release is 0.2.0: 0.1.0 on crates.io is the na
 
 ## [Unreleased]
 
+## [0.10.0] — 2026-12-13
+
+### Published on crates.io
+
+What a consumer's run allocates in Cartel: a choice's voters counted without naming them, and the copies an opening,
+a measure and a claim made and dropped, gone; the books' open ballots in a list, not a tree. Conforms to the
+specification's version 0.8.0; its seven new vectors are released beside the 129 before them, which it answers alike.
+Measured through IBFT, a hundred blocks on seven nodes: allocations 79,326 to 76,526, the bytes held at the run's
+peak 891,000 to 877,336, every profile's peak 13,664 bytes lower -- and 7,700 allocations more to go once IBFT asks
+for a count where it needs no names. Through Raft, a hundred commands a second on five nodes: allocations 246,289 to
+235,251, every profile's between 3.5% and 7.7% fewer. The minor version moves for what the changes below call
+breaking.
+
+#### Added
+- A choice's voters counted (the specification's 0.8.0, §15): `CountVoters { ballot, choice }` answers
+  `VotersCounted { count }`, how many voters `ShowVoters` would name, with `ShowVoters`' rows in its order, and
+  allocates nothing. Vectors 130 to 136, beside the 129 before them, which it answers alike. For a protocol that needs
+  to know whether a choice's voters reach its quorum and names them only once they do (`docs/ALLOCATIONS-PLAN.md`,
+  K4).
+- The memory tier counts the allocations a measured call makes, beside the bytes it holds and their peak: a copy
+  made and dropped between two peaks shows there where it does not in bytes.
+
+#### Changed
+- An opening copies its electorate and its thresholds once each, where it copied them twice: the copy sorted to find a
+  repeat, two neighbours equal, is the list the ballot keeps. Four allocations an opening become two; every row,
+  rejection and number as before (`docs/ALLOCATIONS-PLAN.md`, K1).
+- A measure copies its positions once, where it made three lists: sorted by member, a member named twice is two
+  neighbours equal, and the same copy is then partly ordered by position as far as the threshold's place. A claim
+  copies its electorate once and its voters once, where it made three working copies: the voters' copy gives the
+  repeats, then is made each once and kept as the members counted, a member found by a binary search of the
+  electorate's copy. A measure's three allocations become one; a claim by members alone, five become two. Every row,
+  rejection and answer as before (`docs/ALLOCATIONS-PLAN.md`, K2).
+- The books keep their open ballots in a list sorted by ballot, where they kept a tree: one place more as each is
+  opened, in the bytes it takes, where the tree's first node held eleven. Measured first, as the plan's Q12 asked: the
+  tree was 15,008 of Cartel's 17,088 bytes at the peak of IBFT's hundred blocks on seven nodes, 87.8%, against the
+  10% that would build it. Through IBFT, every profile's peak falls by 13,664 bytes, its allocations and
+  reallocations unchanged (`docs/ALLOCATIONS-PLAN.md`, K3).
+- **Breaking:** `Command` and `Output` gain `CountVoters` and `VotersCounted`; a `match` over either needs their
+  arms.
+- **Breaking,** for code that reaches into the books' parts: `registry::open_ballots::OpenBallots` holds the open
+  ballots, and `OpeningRows::new` and `QueryRows::new` take it where they took `&BTreeMap<Ballot, OpenBallot>`.
+  `rows::repeats::Repeats` is `rows::ascending::Ascending`, a list copied once in ascending order, and `OpenBallot`
+  keeps its electorate and thresholds as two of them; `OpenBallot::new` takes them so. `OpeningRows::opened` answers
+  the ballot to open or the row that refuses it, where `refusal` answered the row alone.
+
 ## [0.9.0] — 2026-12-06
 
 ### Published on crates.io

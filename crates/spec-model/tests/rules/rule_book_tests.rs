@@ -41,6 +41,7 @@ fn row_ids_of_the_rule_book_are_its_rows_in_check_order() {
             "claim-examined",
             "ballot-shown",
             "voters-shown",
+            "voters-counted",
             "ballots-listed",
             "books-shown",
         ]
@@ -106,6 +107,21 @@ fn rule_of_ballot_forgotten_always_applies_and_forgets_the_ballot() {
         Rule {
             situation: Situation::Always,
             change: Change::BallotForgotten,
+        }
+    );
+}
+
+#[test]
+fn rule_of_voters_counted_always_applies_and_changes_nothing() {
+    // Arrange & Act
+    let rule = RuleBook::rule("voters-counted");
+
+    // Assert
+    assert_eq!(
+        rule,
+        Rule {
+            situation: Situation::Always,
+            change: Change::Nothing,
         }
     );
 }
