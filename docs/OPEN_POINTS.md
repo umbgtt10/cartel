@@ -5,6 +5,18 @@ the changelog and `docs/history/`.
 
 ---
 
+## What a consumer's run still allocates in Cartel (2026-12-13)
+
+Measured again through IBFT and Raft on 0.9.0: a quarter of IBFT's allocations in a hundred blocks, and nearly all
+of Raft's in Cartel are the commit index's watermark. `docs/ALLOCATIONS-PLAN.md` turns it into four tracks:
+
+- K1, a ballot opened with one copy of each list;
+- K2, a measure and a claim without their working copies;
+- K3, the books' open ballots in a sorted list;
+- K4, a choice's voters counted, the count-only form item 4 below foresaw.
+
+Agreed 2026-12-13, every question answered as recommended: the four ship together as 0.10.0.
+
 ## Every read copies the ballot out (2026-12-04)
 
 A query is a command like any other: `process(command)` takes `&mut self`, numbers a receipt and reports the call to
