@@ -1,6 +1,12 @@
 # Allocations plan -- Cartel's part
 
-**Status:** proposed 2026-12-13, nothing built. Each track waits for the owner's word; the questions are marked **Q**.
+**Status:** agreed 2026-12-13, nothing built yet. The owner answered every question as recommended, and agreed one
+release for all four tracks (section 7):
+
+- **Q11:** (a) one buffer.
+- **Q12:** (a) K3 is measured, then built only if the books' tree is at least 10% of Cartel's bytes at IBFT's peak,
+  or makes at least 5% of Cartel's allocations; otherwise its figures go to `OPEN_POINTS.md` and the tree stays.
+- **Q13:** `CountVoters`, answered `VotersCounted`.
 
 One of four plans written together from the 2026-12-13 collections assessment of the EtheRAM repositories, which
 measured what IBFT and Raft allocate, Cartel included. The other three are etheram-core's, etheram-ibft's and
@@ -61,8 +67,8 @@ ballots and the ballots themselves. How much of it is the tree is K3's first mea
 - the lowest repeated threshold.
 
 A sorted copy finds the lowest repeat as `Repeats::lowest` does. The copies are made only once the electorate is not
-empty, as today. No vector changes: released vectors pass unchanged, and no output, rejection or command moves. It is
-a patch release.
+empty, as today. No vector changes: released vectors pass unchanged, and no output, rejection or command moves. On
+its own it would be a patch; it ships in 0.10.0 with K4 (section 7).
 
 **Tests first:**
 - `validation/memory`'s `single_opening` profile records two allocations fewer. Its assertion is updated to the new
@@ -103,7 +109,7 @@ measuring only if the consumers' figures show that last allocation.
 
 **What must hold.** The same rows in the same order, and the same answers. `WatermarkMeasured`'s position is the
 threshold-th highest, equal positions included. `ClaimExamined`'s `repeated` stays ascending and each once. Released
-vectors pass unchanged; it is a patch release, as K1, and the two can share it.
+vectors pass unchanged. On its own it would be a patch, as K1; it ships in 0.10.0 with K4 (section 7).
 
 **Tests first.** `validation/memory` gains a measure's and a claim's allocation profile, if it has none: written
 with today's figures, then seen to fall. The exhaustive matrix and the property tier already pin the answers.
@@ -180,17 +186,26 @@ stays as it is, for the reason `OPEN_POINTS.md` gives.
 
 ---
 
-## 7. Order and parallel work
+## 7. Order: one release, 0.10.0
 
-| track | needs | release | consumers |
-|---|---|---|---|
-| K1 | nothing | patch (0.9.1), with K2 | IBFT and Raft take a version and re-record their budgets |
-| K2 | Q11 | patch (0.9.1), with K1 | Raft's R6 |
-| K3 | Q12, its measurement | breaking (0.10.0), with K4 | both, a version |
-| K4 | Q13 | 0.10.0; specification 0.8.0 | IBFT's I6, step 2 |
+Agreed 2026-12-13: the four tracks ship together as 0.10.0, conforming to the specification's 0.8.0, not as a
+patch and then a breaking release.
+- **K4 forces 0.10.0 anyway.** It adds a `Command` variant, and IBFT's and Raft's adapters match on `Command`
+  without a catch-all, so it breaks their build.
+- **A patch would need old signatures kept.** K1 changes `OpenBallot::new` and the opening rows, both public; a patch
+  would have to keep constructors nothing uses.
+- **Consumers re-record once.** IBFT and Raft take one version and re-record their budgets once.
 
-K1 and K2 touch different rows files, `repeats.rs` aside. They can be built at once by one hand, or one after the
-other by two. K4 touches the dispatch and the books' reads, and K3 the books' map: they share `books.rs`, so K3 lands
-after K4 or with it.
+One branch, a commit a slice, each test seen failing first:
 
-Every track can start now. Nothing here waits on another repository.
+| slice | what | why in this order |
+|---|---|---|
+| 0 | the memory tier counts allocations, beside the bytes it holds and their peak | K1 and K2 remove copies that never meet the peak; bytes alone cannot see them |
+| 1 | K4, the specification first | the largest gain, 7,700 lists in IBFT's run |
+| 2 | K1 | -- |
+| 3 | K2 | -- |
+| 4 | K3, measured, built or left by Q12's rule | it shares `books.rs` with K4 and K1 |
+| 5 | the release: changelog, version, `released.json`, the figures through IBFT and Raft | the tag, the push and publishing are the owner's call |
+
+The consumers then take 0.10.0, each on its own branch: IBFT with its I6, Raft as its R6. Nothing here waits on
+another repository.

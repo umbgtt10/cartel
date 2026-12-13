@@ -15,7 +15,7 @@ of Raft's in Cartel are the commit index's watermark. `docs/ALLOCATIONS-PLAN.md`
 - K3, the books' open ballots in a sorted list;
 - K4, a choice's voters counted, the count-only form item 4 below foresaw.
 
-Each waits for the owner's word.
+Agreed 2026-12-13, every question answered as recommended: the four ship together as 0.10.0.
 
 ## Every read copies the ballot out (2026-12-04)
 
