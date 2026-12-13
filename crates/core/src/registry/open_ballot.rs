@@ -101,6 +101,12 @@ impl OpenBallot {
         }
     }
 
+    // How many voters a choice has: none for a choice no member voted for.
+    pub fn voter_count(&self, choice: &Choice) -> u64 {
+        self.place(choice)
+            .map_or(0, |at| self.tally[at].voters.len() as u64)
+    }
+
     // A choice's voters in ascending order: none for a choice no member voted
     // for, which the tally does not hold.
     pub fn voters(&self, choice: &Choice) -> Vec<u64> {

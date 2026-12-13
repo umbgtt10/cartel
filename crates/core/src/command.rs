@@ -42,6 +42,10 @@ pub enum Command {
         ballot: Ballot,
         choice: Choice,
     },
+    CountVoters {
+        ballot: Ballot,
+        choice: Choice,
+    },
     ListBallots,
     ShowBooks,
 }

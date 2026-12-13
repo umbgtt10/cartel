@@ -1,16 +1,17 @@
 # cartel — the specification
 
-**Version 0.7.1.** The four parts of this specification are versioned together: this prose, the data model in
+**Version 0.8.0.** The four parts of this specification are versioned together: this prose, the data model in
 [`schema.json`](schema.json), the decision table in [`matrix.json`](matrix.json) and the conformance vectors in
 [`vectors/`](vectors/). It is normative; the `cartel` crate is one implementation of it, and where the two disagree
 the specification is right ([`P0-ADR-SpecificationIsNormativeCrateIsReference`](../docs/ADRs/P0-ADR-SpecificationIsNormativeCrateIsReference.md)).
 
-**What 0.7.0 covers:** ballots, closing, the watermark, the bounds, claims, closing one ballot at a time and one
-choice's voters. An instance, created fresh with the bounds it is given, and the observer it reports every call to;
-`OpenBallot`, `CastVote`, `CloseBallots` and `CloseBallot`; `MeasureWatermark` and `ExamineClaim`; the queries
-`ShowBallot`, `ShowVoters`, `ListBallots` and `ShowBooks`, the checkpoint; each with every row it has. 0.7.0 is 0.6.0
-with one choice's voters (§14); 0.7.1 is 0.7.0 with one vector more, a choice longer than a hash counted as any
-other, and nothing any version answers changed. What later versions may add is §15.
+**What 0.8.0 covers:** ballots, closing, the watermark, the bounds, claims, closing one ballot at a time, one
+choice's voters and their count. An instance, created fresh with the bounds it is given, and the observer it reports
+every call to; `OpenBallot`, `CastVote`, `CloseBallots` and `CloseBallot`; `MeasureWatermark` and `ExamineClaim`; the
+queries `ShowBallot`, `ShowVoters`, `CountVoters`, `ListBallots` and `ShowBooks`, the checkpoint; each with every row
+it has. 0.7.0 is 0.6.0 with one choice's voters (§14); 0.7.1 is 0.7.0 with one vector more, a choice longer than a
+hash counted as any other; 0.8.0 is 0.7.1 with one choice's voters counted (§15). No version changed what an earlier
+one answers. What later versions may add is §16.
 
 ## 1. Conventions
 
@@ -329,10 +330,30 @@ threshold is reached only by a vote (§6).
 **A choice too long is refused before the books are read**, as a vote carrying it is (§6): the command's own size,
 checked as every command's is. No choice longer than the bound is ever counted.
 
-## 15. Not yet
+## 15. `CountVoters`
 
-Every slice the implementation plan set, retired since, is in 0.5.0; 0.6.0 adds closing one ballot at a time, and
-0.7.0 one choice's voters. Each later version only adds
+**Carries:** `ballot`; `choice`, the choice whose voters are counted. **Changes nothing** but the receipt number. A
+protocol that needs only how many members voted for a choice -- whether they reach its quorum yet -- asks for the
+count, not for the voters themselves (§14), which it needs only to name them once they do.
+
+| row | situation | output |
+|---|---|---|
+| `choice-too-long` | a `choice` bound is given, and `choice` has more bytes than it | `CommandRejected(ChoiceTooLong { bound })`, the bound |
+| `ballot-closed` | `ballot` is below the close point | `CommandRejected(BallotClosed)` |
+| `ballot-not-open` | `ballot` is not open | `CommandRejected(BallotNotOpen)` |
+| `voters-counted` | otherwise | `VotersCounted { count }`, how many voters the choice has in the ballot |
+
+**The count is how many voters `ShowVoters` would name.** Asked of the same books, the two answer alike: the count is
+the number of voters `ShowVoters` lists, zero for a choice no member voted for, which is not in the tally (§4). Like
+it, the answer says nothing of the thresholds: a threshold is reached only by a vote (§6).
+
+**A choice too long is refused before the books are read**, as `ShowVoters` refuses it (§14), and in the same row
+order.
+
+## 16. Not yet
+
+Every slice the implementation plan set, retired since, is in 0.5.0; 0.6.0 adds closing one ballot at a time,
+0.7.0 one choice's voters, and 0.8.0 their count. Each later version only adds
 ([`P1-ADR-EverySliceOnlyAdds`](../docs/ADRs/P1-ADR-EverySliceOnlyAdds.md)).
 
 **Later, when a protocol asks:**
@@ -341,7 +362,7 @@ Every slice the implementation plan set, retired since, is in 0.5.0; 0.6.0 adds 
 - an answer that a threshold can no longer be reached;
 - weights, joint consensus and federated quorums, as new forms of the quorum.
 
-## 16. Conformance
+## 17. Conformance
 
 **A vector is an initial state, steps, and a final state.** The initial state is an origin: fresh, with the bounds it gives. Each
 step is a command and the receipt it must be answered with. The final state is the checkpoint a `ShowBooks` issued

@@ -1,0 +1,221 @@
+{
+  "description": "A choice no member voted for is not in the tally and counts zero, answered and not refused: one that starts a counted choice, one a counted choice starts, another; and the empty choice, counted like any other.",
+  "rows": [
+    "ballot-opened",
+    "vote-counted",
+    "voters-counted"
+  ],
+  "origin": {
+    "Fresh": {
+      "instance": {
+        "node": "1",
+        "incarnation": "1"
+      }
+    }
+  },
+  "steps": [
+    {
+      "command": {
+        "OpenBallot": {
+          "ballot": {
+            "question": "1",
+            "round": "0",
+            "phase": "0"
+          },
+          "electorate": [
+            "1",
+            "2"
+          ],
+          "thresholds": [
+            "2"
+          ]
+        }
+      },
+      "receipt": {
+        "number": "1",
+        "output": {
+          "BallotOpened": {}
+        }
+      }
+    },
+    {
+      "command": {
+        "CastVote": {
+          "ballot": {
+            "question": "1",
+            "round": "0",
+            "phase": "0"
+          },
+          "member": "1",
+          "choice": "aabb"
+        }
+      },
+      "receipt": {
+        "number": "2",
+        "output": {
+          "VoteCounted": {
+            "count": "1"
+          }
+        }
+      }
+    },
+    {
+      "command": {
+        "CountVoters": {
+          "ballot": {
+            "question": "1",
+            "round": "0",
+            "phase": "0"
+          },
+          "choice": "aa"
+        }
+      },
+      "receipt": {
+        "number": "3",
+        "output": {
+          "VotersCounted": {
+            "count": "0"
+          }
+        }
+      }
+    },
+    {
+      "command": {
+        "CountVoters": {
+          "ballot": {
+            "question": "1",
+            "round": "0",
+            "phase": "0"
+          },
+          "choice": "aabbcc"
+        }
+      },
+      "receipt": {
+        "number": "4",
+        "output": {
+          "VotersCounted": {
+            "count": "0"
+          }
+        }
+      }
+    },
+    {
+      "command": {
+        "CountVoters": {
+          "ballot": {
+            "question": "1",
+            "round": "0",
+            "phase": "0"
+          },
+          "choice": "cc"
+        }
+      },
+      "receipt": {
+        "number": "5",
+        "output": {
+          "VotersCounted": {
+            "count": "0"
+          }
+        }
+      }
+    },
+    {
+      "command": {
+        "CountVoters": {
+          "ballot": {
+            "question": "1",
+            "round": "0",
+            "phase": "0"
+          },
+          "choice": ""
+        }
+      },
+      "receipt": {
+        "number": "6",
+        "output": {
+          "VotersCounted": {
+            "count": "0"
+          }
+        }
+      }
+    },
+    {
+      "command": {
+        "CastVote": {
+          "ballot": {
+            "question": "1",
+            "round": "0",
+            "phase": "0"
+          },
+          "member": "2",
+          "choice": ""
+        }
+      },
+      "receipt": {
+        "number": "7",
+        "output": {
+          "VoteCounted": {
+            "count": "1"
+          }
+        }
+      }
+    },
+    {
+      "command": {
+        "CountVoters": {
+          "ballot": {
+            "question": "1",
+            "round": "0",
+            "phase": "0"
+          },
+          "choice": ""
+        }
+      },
+      "receipt": {
+        "number": "8",
+        "output": {
+          "VotersCounted": {
+            "count": "1"
+          }
+        }
+      }
+    }
+  ],
+  "final": {
+    "instance": {
+      "node": "1",
+      "incarnation": "1"
+    },
+    "ballots": [
+      {
+        "ballot": {
+          "question": "1",
+          "round": "0",
+          "phase": "0"
+        },
+        "electorate": [
+          "1",
+          "2"
+        ],
+        "thresholds": [
+          "2"
+        ],
+        "tally": [
+          {
+            "choice": "",
+            "voters": [
+              "2"
+            ]
+          },
+          {
+            "choice": "aabb",
+            "voters": [
+              "1"
+            ]
+          }
+        ]
+      }
+    ],
+    "next_receipt": "10"
+  }
+}

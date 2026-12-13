@@ -63,7 +63,8 @@ fn named(command: &Command) -> Option<Ballot> {
         | Command::CastVote { ballot, .. }
         | Command::CloseBallot { ballot }
         | Command::ShowBallot { ballot }
-        | Command::ShowVoters { ballot, .. } => Some(*ballot),
+        | Command::ShowVoters { ballot, .. }
+        | Command::CountVoters { ballot, .. } => Some(*ballot),
         Command::CloseBallots { .. }
         | Command::MeasureWatermark { .. }
         | Command::ExamineClaim { .. }

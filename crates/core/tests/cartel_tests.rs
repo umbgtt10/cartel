@@ -171,6 +171,39 @@ fn process_of_a_close_of_one_ballot_forgets_that_ballot_alone() {
 }
 
 #[test]
+fn process_of_a_count_of_voters_answers_how_many_that_choice_has_and_changes_nothing() {
+    // Arrange
+    let mut cartel = fresh();
+    let _ = cartel.process(open((1, 0, 0), &[1, 2, 3], &[3]));
+    let _ = cartel.process(vote(3, &[0xaa]));
+    let _ = cartel.process(vote(2, &[0xbb]));
+    let _ = cartel.process(vote(1, &[0xaa]));
+    let before = cartel.process(Command::ShowBooks).output;
+
+    // Act
+    let receipt = cartel.process(Command::CountVoters {
+        ballot: Fixtures::ballot(1, 0, 0),
+        choice: Fixtures::choice(&[0xaa]),
+    });
+
+    // Assert
+    assert_eq!(
+        receipt,
+        Receipt {
+            number: 6,
+            output: Output::VotersCounted { count: 2 },
+        }
+    );
+    let Output::BooksShown(after) = cartel.process(Command::ShowBooks).output else {
+        panic!("the books shown");
+    };
+    let Output::BooksShown(before) = before else {
+        panic!("the books shown");
+    };
+    assert_eq!(after.ballots, before.ballots);
+}
+
+#[test]
 fn process_of_a_measure_answers_the_watermark_and_changes_no_ballot() {
     // Arrange
     let mut cartel = fresh();

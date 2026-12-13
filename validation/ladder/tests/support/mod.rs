@@ -4,7 +4,9 @@
 pub mod both_sides;
 pub mod log_replay;
 pub mod model_side;
+pub mod one_choice_questions;
 pub mod random_commands;
+pub mod receipt_kind;
 pub mod recording_observer;
 pub mod replay_report;
 pub mod spec_files;

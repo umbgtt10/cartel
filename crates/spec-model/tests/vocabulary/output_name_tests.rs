@@ -272,6 +272,51 @@ fn encoded_of_vote_counted_is_the_choice_s_count_with_the_vote() {
 }
 
 #[test]
+fn encoded_of_voters_counted_is_how_many_voters_the_choice_has() {
+    // Arrange
+    let command = Commands::count_voters(States::key(1, 0, 0), &[0xaa]);
+    let state = States::holding(vec![States::ballot(
+        States::key(1, 0, 0),
+        &[1, 2, 3, 4],
+        &[3],
+        &[(3, &[0xaa]), (2, &[0xbb]), (1, &[0xaa])],
+    )]);
+
+    // Act
+    let output = OutputName::VotersCounted.encoded(
+        None,
+        &Call {
+            command: &command,
+            before: &state,
+            after: &state,
+        },
+    );
+
+    // Assert
+    assert_eq!(output, json!({"VotersCounted": {"count": "2"}}));
+}
+
+#[test]
+fn encoded_of_voters_counted_of_a_choice_no_member_voted_for_is_zero() {
+    // Arrange
+    let command = Commands::count_voters(States::key(1, 0, 0), &[0xcc]);
+    let state = before();
+
+    // Act
+    let output = OutputName::VotersCounted.encoded(
+        None,
+        &Call {
+            command: &command,
+            before: &state,
+            after: &state,
+        },
+    );
+
+    // Assert
+    assert_eq!(output, json!({"VotersCounted": {"count": "0"}}));
+}
+
+#[test]
 fn encoded_of_voters_shown_is_the_choice_s_voters_in_ascending_order() {
     // Arrange
     let command = Commands::show_voters(States::key(1, 0, 0), &[0xaa]);

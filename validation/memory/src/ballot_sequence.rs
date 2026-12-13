@@ -95,7 +95,7 @@ impl<'a> BallotSequence<'a> {
         }
     }
 
-    fn noise(&self, ballot: Ballot, member: u64) -> [Command; 7] {
+    fn noise(&self, ballot: Ballot, member: u64) -> [Command; 8] {
         [
             Self::vote(ballot, member, &HASH),
             Self::vote(ballot, member, &OTHER),
@@ -103,6 +103,10 @@ impl<'a> BallotSequence<'a> {
             self.opening(ballot),
             Command::ListBallots,
             Command::ShowVoters {
+                ballot,
+                choice: Choice::new(&HASH),
+            },
+            Command::CountVoters {
                 ballot,
                 choice: Choice::new(&HASH),
             },

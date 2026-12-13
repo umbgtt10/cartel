@@ -10,6 +10,7 @@ use serde_json::json;
 use crate::ballot_key::BallotKey;
 use crate::call::Call;
 use crate::command::Command;
+use crate::instance_state::InstanceState;
 use crate::lookup::Lookup;
 use crate::view::View;
 use crate::vocabulary::rejection_name::RejectionName;
@@ -28,6 +29,7 @@ pub enum OutputName {
     ClaimExamined,
     BallotShown,
     VotersShown,
+    VotersCounted,
     BallotsListed,
     BooksShown,
     CommandRejected,
@@ -46,13 +48,14 @@ impl OutputName {
             (OutputName::ClaimExamined, "ClaimExamined"),
             (OutputName::BallotShown, "BallotShown"),
             (OutputName::VotersShown, "VotersShown"),
+            (OutputName::VotersCounted, "VotersCounted"),
             (OutputName::BallotsListed, "BallotsListed"),
             (OutputName::BooksShown, "BooksShown"),
             (OutputName::CommandRejected, "CommandRejected"),
         ],
     };
 
-    // What the output carries (§5-§10, §13, §14), read from the state the command met,
+    // What the output carries (§5-§10, §13-§15), read from the state the command met,
     // or from the one it left where the output says what the call made: a
     // vote's count and quorum, the checkpoint after it. A close names the
     // ballots it closed: those below its point in the state it met.
@@ -61,11 +64,11 @@ impl OutputName {
         let payload = match self {
             OutputName::BallotOpened => Value::Object(Map::new()),
             OutputName::VoteCounted => {
-                let voters = Self::voters_after(call);
+                let voters = Self::voters_in(call.after, call.command);
                 json!({"count": View::number(Self::count(&voters))})
             }
             OutputName::QuorumReached => {
-                let voters = Self::voters_after(call);
+                let voters = Self::voters_in(call.after, call.command);
                 let count = Self::count(&voters);
                 let ballot = Lookup::named(call.after, call.command);
                 let reached: Vec<u64> = ballot
@@ -101,9 +104,10 @@ impl OutputName {
                 json!({"record": View::record(Lookup::named(call.before, call.command))})
             }
             OutputName::VotersShown => {
-                let ballot = Lookup::named(call.before, call.command);
-                let choice = call.command.choice.as_ref().expect("a choice");
-                json!({"voters": View::numbers(&Lookup::voters(ballot, choice))})
+                json!({"voters": View::numbers(&Self::voters_in(call.before, call.command))})
+            }
+            OutputName::VotersCounted => {
+                json!({"count": View::number(Self::count(&Self::voters_in(call.before, call.command)))})
             }
             OutputName::BallotsListed => json!({"ballots": View::ballots(call.before)}),
             OutputName::BooksShown => json!({"checkpoint": View::checkpoint(call.after)}),
@@ -139,9 +143,11 @@ impl OutputName {
         u64::try_from(voters.len()).expect("a count within u64")
     }
 
-    fn voters_after(call: &Call) -> Vec<u64> {
-        let ballot = Lookup::named(call.after, call.command);
-        Lookup::voters(ballot, call.command.choice.as_ref().expect("a choice"))
+    // The voters of the choice a command names, in the ballot it names, in the
+    // state given: the one the command met, or the one it left.
+    fn voters_in(state: &InstanceState, command: &Command) -> Vec<u64> {
+        let ballot = Lookup::named(state, command);
+        Lookup::voters(ballot, command.choice.as_ref().expect("a choice"))
     }
 
     // The highest position at least the threshold's number of members have

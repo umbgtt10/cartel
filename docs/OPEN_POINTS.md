@@ -88,7 +88,8 @@ The read is 58% of it, the vote's copy 15%.
    every other call: the specification's 0.7.0, an addition with nothing amended, `ShowBallot` as it was. Both ADRs
    stand, and the log still shows what was asked. In IBFT's use a read makes two allocations, the voters' list and
    the choice the command carries, where `ShowBallot` makes five: of the 33,060, 19,836 go. A form answering the count
-   alone would make none, for a caller that needs no names; none asks for it yet.
+   alone would make none, for a caller that needs no names; none asked for it then. IBFT asks now, and it is built
+   for 0.10.0 as `CountVoters`, the specification's 0.8.0 (`docs/ALLOCATIONS-PLAN.md`, K4).
 
 Left open, the owner's to decide: 3, which changes no specification. 2 and 4 are built; 1 is set aside while 4
 serves.

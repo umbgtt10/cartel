@@ -5,6 +5,15 @@ version it conforms to. The first release is 0.2.0: 0.1.0 on crates.io is the na
 
 ## [Unreleased]
 
+#### Added
+- A choice's voters counted (the specification's 0.8.0, §15): `CountVoters { ballot, choice }` answers
+  `VotersCounted { count }`, how many voters `ShowVoters` would name, with `ShowVoters`' rows in its order, and
+  allocates nothing. Vectors 130 to 136, beside the 129 before them, which it answers alike. For a protocol that needs
+  to know whether a choice's voters reach its quorum and names them only once they do (`docs/ALLOCATIONS-PLAN.md`,
+  K4).
+- The memory tier counts the allocations a measured call makes, beside the bytes it holds and their peak: a copy
+  made and dropped between two peaks shows there where it does not in bytes.
+
 ## [0.9.0] — 2026-12-06
 
 ### Published on crates.io

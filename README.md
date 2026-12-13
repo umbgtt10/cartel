@@ -13,8 +13,8 @@ consensus exists to survive.
 nothing, every line of it reached by the specification's conformance vectors alone.
 
 **Slices 1 to 5 of five are built** (2026-11-16) -- ballots, closing, the watermark, the bounds and claims --,
-closing one ballot at a time (2026-11-29) and one choice's voters (2026-12-06), conformant to version 0.7.1 of the
-specification in [`spec/`](spec/SPEC.md). Version 0.9.0 is on [crates.io](https://crates.io/crates/cartel).
+closing one ballot at a time (2026-11-29), one choice's voters (2026-12-06) and their count (2026-12-13), conformant
+to version 0.8.0 of the specification in [`spec/`](spec/SPEC.md). Version 0.9.0 is on [crates.io](https://crates.io/crates/cartel).
 
 ---
 
@@ -80,6 +80,7 @@ Nine commands, one entry point, `process(command) -> receipt`:
 | `ExamineClaim { electorate, threshold, voters }` | `ClaimExamined { counted, outsiders, repeated, reached }` | Examine a quorum the protocol did not count |
 | `ShowBallot { ballot }` | `BallotShown` | One ballot's record |
 | `ShowVoters { ballot, choice }` | `VotersShown { voters }` | One choice's voters, and nothing else of the ballot |
+| `CountVoters { ballot, choice }` | `VotersCounted { count }` | How many voters one choice has, and nothing else |
 | `ListBallots` | `BallotsListed` | The open ballots |
 | `ShowBooks` | `BooksShown` | The checkpoint: the whole books |
 
@@ -96,7 +97,9 @@ is the protocol's.
 
 A protocol that needs one choice's voters later -- whether they reach its quorum, or who they are, to name them in a
 certificate -- asks for them alone, from 0.8.0: `ShowVoters` answers that choice's voters and nothing else of the
-ballot, so a read that comes with every vote costs one list, not the ballot's whole record.
+ballot, so a read that comes with every vote costs one list, not the ballot's whole record. A protocol that needs only
+whether they reach its quorum yet asks for their count, from 0.10.0: `CountVoters` makes nothing at all, and the
+names are asked for once, when they are to be named.
 
 ### Closing
 
@@ -310,8 +313,8 @@ each answering every vector of the ones before it unchanged. All five are built.
 plug-in of its own keeping its consensus books in every one of its deployments; IBFT's follows.
 
 Nothing more is built ahead of need. Closing one ballot at a time, the first of these to be built, came in 0.7.0
-for HoneyBadger BFT's binary agreements, which decide out of order, and one choice's voters in 0.8.0, for IBFT's
-tally. When a protocol asks: restoring an instance from a checkpoint, withdrawing a vote, an answer that a threshold
+for HoneyBadger BFT's binary agreements, which decide out of order, and one choice's voters in 0.8.0 and their count in 0.10.0, for
+IBFT's tally. When a protocol asks: restoring an instance from a checkpoint, withdrawing a vote, an answer that a threshold
 can no longer be reached, and weights, joint consensus and federated quorums as new forms of the quorum.
 
 Every release only adds ([P1-ADR-EverySliceOnlyAdds](./docs/ADRs/P1-ADR-EverySliceOnlyAdds.md)); the order the
