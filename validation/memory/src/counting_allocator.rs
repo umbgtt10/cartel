@@ -11,21 +11,24 @@ thread_local! {
     static COUNTING: Cell<bool> = const { Cell::new(false) };
     static LIVE: Cell<isize> = const { Cell::new(0) };
     static PEAK: Cell<isize> = const { Cell::new(0) };
+    static MADE: Cell<u64> = const { Cell::new(0) };
 }
 
 // The system allocator, counting the bytes each thread holds from when that
 // thread starts counting: tests running in parallel in one binary never count
 // each other's allocations, and a count that mixed them would be flaky, and
 // flaky towards passing. A reallocation is the trait's own -- a new block, a
-// copy, the old block freed -- so its moment holding both is counted.
+// copy, the old block freed -- so its moment holding both is counted, and it
+// counts as an allocation made.
 pub struct CountingAllocator;
 
 impl CountingAllocator {
-    fn counted(change: isize) {
+    fn counted(change: isize, made: u64) {
         if COUNTING.try_with(Cell::get).unwrap_or(false) {
             let live = LIVE.with(Cell::get) + change;
             LIVE.with(|cell| cell.set(live));
             PEAK.with(|cell| cell.set(cell.get().max(live)));
+            MADE.with(|cell| cell.set(cell.get() + made));
         }
     }
 }
@@ -34,14 +37,14 @@ unsafe impl GlobalAlloc for CountingAllocator {
     unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
         let pointer = unsafe { System.alloc(layout) };
         if !pointer.is_null() {
-            Self::counted(layout.size() as isize);
+            Self::counted(layout.size() as isize, 1);
         }
         pointer
     }
 
     unsafe fn dealloc(&self, pointer: *mut u8, layout: Layout) {
         unsafe { System.dealloc(pointer, layout) };
-        Self::counted(-(layout.size() as isize));
+        Self::counted(-(layout.size() as isize), 0);
     }
 }
 
@@ -49,6 +52,7 @@ impl AllocationCounter for CountingAllocator {
     fn start(&self) {
         LIVE.with(|cell| cell.set(0));
         PEAK.with(|cell| cell.set(0));
+        MADE.with(|cell| cell.set(0));
         COUNTING.with(|cell| cell.set(true));
     }
 
@@ -66,5 +70,9 @@ impl AllocationCounter for CountingAllocator {
 
     fn rebase_peak(&self) {
         PEAK.with(|cell| cell.set(LIVE.with(Cell::get)));
+    }
+
+    fn allocations(&self) -> u64 {
+        MADE.with(Cell::get)
     }
 }

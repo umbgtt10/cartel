@@ -23,7 +23,25 @@ fn alloc_after_stop_is_not_counted() {
     // Assert
     assert_eq!(allocator.live(), 0);
     assert_eq!(allocator.peak(), 0);
+    assert_eq!(allocator.allocations(), 0);
     unsafe { allocator.dealloc(pointer, layout(64)) };
+}
+
+#[test]
+fn alloc_while_counting_adds_one_to_the_allocations_made() {
+    // Arrange
+    let allocator = CountingAllocator;
+    allocator.start();
+    let first = unsafe { allocator.alloc(layout(64)) };
+
+    // Act
+    let second = unsafe { allocator.alloc(layout(8)) };
+
+    // Assert
+    assert_eq!(allocator.allocations(), 2);
+    allocator.stop();
+    unsafe { allocator.dealloc(first, layout(64)) };
+    unsafe { allocator.dealloc(second, layout(8)) };
 }
 
 #[test]
@@ -43,6 +61,21 @@ fn alloc_while_counting_adds_its_size_to_live_and_to_peak() {
 }
 
 #[test]
+fn dealloc_while_counting_leaves_the_allocations_made() {
+    // Arrange
+    let allocator = CountingAllocator;
+    allocator.start();
+    let pointer = unsafe { allocator.alloc(layout(64)) };
+
+    // Act
+    unsafe { allocator.dealloc(pointer, layout(64)) };
+
+    // Assert
+    assert_eq!(allocator.allocations(), 1);
+    allocator.stop();
+}
+
+#[test]
 fn dealloc_while_counting_takes_its_size_from_live_and_leaves_the_peak() {
     // Arrange
     let allocator = CountingAllocator;
@@ -58,6 +91,22 @@ fn dealloc_while_counting_takes_its_size_from_live_and_leaves_the_peak() {
     assert_eq!(allocator.peak(), 96);
     allocator.stop();
     unsafe { allocator.dealloc(second, layout(32)) };
+}
+
+#[test]
+fn realloc_while_counting_adds_one_to_the_allocations_made() {
+    // Arrange
+    let allocator = CountingAllocator;
+    allocator.start();
+    let pointer = unsafe { allocator.alloc(layout(8)) };
+
+    // Act
+    let grown = unsafe { allocator.realloc(pointer, layout(8), 64) };
+
+    // Assert
+    assert_eq!(allocator.allocations(), 2);
+    allocator.stop();
+    unsafe { allocator.dealloc(grown, layout(64)) };
 }
 
 #[test]
@@ -94,6 +143,7 @@ fn start_counts_from_zero_again() {
     // Assert
     assert_eq!(allocator.live(), 0);
     assert_eq!(allocator.peak(), 0);
+    assert_eq!(allocator.allocations(), 0);
     allocator.stop();
     unsafe { allocator.dealloc(pointer, layout(64)) };
 }

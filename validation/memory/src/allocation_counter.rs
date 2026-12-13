@@ -3,7 +3,9 @@
 
 // What the memory tier measures with: the bytes a thread holds, counted from
 // when it starts counting, and the most it held at any instant since -- or
-// since the peak was last counted again from what it held then.
+// since the peak was last counted again from what it held then -- and how many
+// allocations it made since it started, which a copy made and dropped between
+// two peaks shows where the bytes do not.
 pub trait AllocationCounter {
     fn start(&self);
 
@@ -14,4 +16,6 @@ pub trait AllocationCounter {
     fn peak(&self) -> isize;
 
     fn rebase_peak(&self);
+
+    fn allocations(&self) -> u64;
 }
