@@ -12,9 +12,9 @@ use cartel_memory::ballot_sequence::BallotSequence;
 
 const BALLOTS: u64 = 100;
 
-// A close splits the books' map, and the part it keeps may hold an empty node,
-// so closing everything is not an empty instance; what closing promises is
-// that the books stop growing.
+// A closed ballot's books are kept for the next opening, so closing everything
+// is not an empty instance; what closing promises is that the books stop
+// growing.
 #[test]
 fn run_of_ballots_closed_as_they_go_holds_as_much_after_a_hundred_as_after_one() {
     // Arrange

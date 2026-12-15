@@ -7,16 +7,16 @@ use alloc::vec::Vec;
 // than once is two neighbours equal: the member an electorate or a measure's
 // positions name twice, the threshold an opening gives twice, the voters a
 // claim names twice. The same copy is the list a ballot keeps, or a claim's
-// electorate searched for a member, or its voters each once.
+// electorate searched for a member, or its voters each once -- and a ballot's
+// list, refilled in the room it has, the next opening's where it is closed.
+#[derive(Default)]
 pub struct Ascending {
     numbers: Vec<u64>,
 }
 
 impl Ascending {
     pub fn new(numbers: &[u64]) -> Self {
-        let mut ascending = numbers.to_vec();
-        ascending.sort_unstable();
-        Self { numbers: ascending }
+        Self::default().refilled(numbers)
     }
 
     pub fn contains(&self, number: u64) -> bool {
@@ -39,6 +39,18 @@ impl Ascending {
 
     pub fn numbers(&self) -> &[u64] {
         &self.numbers
+    }
+
+    // The same list holding the numbers given in ascending order, and none it
+    // held: its room kept, and grown only to the numbers given where it has
+    // less.
+    pub fn refilled(self, numbers: &[u64]) -> Self {
+        let mut kept = self.numbers;
+        kept.clear();
+        kept.reserve_exact(numbers.len());
+        kept.extend_from_slice(numbers);
+        kept.sort_unstable();
+        Self { numbers: kept }
     }
 
     // Every number given more than once, each once, in ascending order: each

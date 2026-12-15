@@ -87,11 +87,11 @@ impl Books {
         if ClosingRows::new(self.close_point).covers(ballot) {
             return Output::CommandRejected(Rejection::BallotClosed);
         }
-        self.ballots
-            .remove(ballot)
-            .map_or(Output::CommandRejected(Rejection::BallotNotOpen), |_| {
-                Output::BallotForgotten
-            })
+        if self.ballots.forget(ballot) {
+            Output::BallotForgotten
+        } else {
+            Output::CommandRejected(Rejection::BallotNotOpen)
+        }
     }
 
     // A call counted: its receipt's number, one more than the last.
@@ -102,14 +102,16 @@ impl Books {
     }
 
     // An opening met by the rows in the matrix's order, and the ballot they
-    // open, with an empty tally, kept if none refuses it.
+    // open, with an empty tally, kept if none refuses it: in the books a
+    // closed ballot left, where one left any.
     pub fn open(&mut self, ballot: Ballot, electorate: &[u64], thresholds: &[u64]) -> Output {
+        let books = self.ballots.spare();
         let rows = OpeningRows::new(
             &self.ballots,
             ClosingRows::new(self.close_point),
             BoundRows::new(self.bounds),
         );
-        match rows.opened(ballot, electorate, thresholds) {
+        match rows.opened(ballot, books, electorate, thresholds) {
             Ok(opened) => {
                 self.ballots.insert(ballot, opened);
                 Output::BallotOpened
