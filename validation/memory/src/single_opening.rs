@@ -12,9 +12,8 @@ use cartel::no_op_observer::NoOpObserver;
 use cartel::origin::Origin;
 
 // One opening measured alone: a first ballot opened over the members given, a
-// majority its threshold -- and closed, when asked, so the second takes the
-// place it freed in the books -- then a second like it with the counter
-// running. For
+// majority its threshold -- and closed, when asked, so the second is opened in
+// the books it left -- then a second like it with the counter running. For
 // what the books keep, from before its command is made -- the command freed as
 // it is answered, so what the counter shows after is what the books keep of
 // the second ballot; for the allocations it makes, from once its command is

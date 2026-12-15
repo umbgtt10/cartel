@@ -1,11 +1,12 @@
 // Copyright (c) 2026 Umberto Gotti
 // SPDX-License-Identifier: MIT
 
-// The memory tier, one opening alone: a ballot opened in the place another's
-// close freed in the books holds its electorate and its thresholds as lists,
-// eight bytes a member and a threshold, and nothing more -- its tally empty
-// until a vote -- and makes those two lists and no other. Opened beside
-// another, the books take one place more for it, in the bytes it takes.
+// The memory tier, one opening alone: a ballot opened where another was closed
+// takes the books it left for its own -- its lists refilled in the room they
+// have -- so it holds nothing more and makes nothing. Opened beside another, it
+// holds its electorate and its thresholds as lists, eight bytes a member and a
+// threshold, its tally empty until a vote, and the books take one place more
+// for it, in the bytes it takes.
 
 use crate::support::installed::ALLOCATOR;
 use cartel::ballot::Ballot;
@@ -29,7 +30,7 @@ fn held_of_a_ballot_opened_beside_another_adds_its_place_in_the_books_to_its_lis
 }
 
 #[test]
-fn held_of_a_ballot_opened_in_the_place_another_freed_is_its_electorate_and_thresholds_as_lists() {
+fn held_of_a_ballot_opened_where_another_was_closed_is_nothing() {
     // Arrange
     let opening = SingleOpening::new(&ALLOCATOR, 7, true);
 
@@ -37,7 +38,7 @@ fn held_of_a_ballot_opened_in_the_place_another_freed_is_its_electorate_and_thre
     let held = opening.held();
 
     // Assert
-    assert_eq!(held, ((7 + 1) * size_of::<u64>()) as isize);
+    assert_eq!(held, 0);
 }
 
 #[test]
@@ -53,8 +54,7 @@ fn made_of_an_opening_beside_another_adds_one_for_its_place_in_the_books() {
 }
 
 #[test]
-fn made_of_an_opening_in_the_place_another_freed_is_its_electorate_and_thresholds_copied_once_each()
-{
+fn made_of_an_opening_where_another_was_closed_is_nothing() {
     // Arrange
     let opening = SingleOpening::new(&ALLOCATOR, 7, true);
 
@@ -62,5 +62,5 @@ fn made_of_an_opening_in_the_place_another_freed_is_its_electorate_and_threshold
     let made = opening.made();
 
     // Assert
-    assert_eq!(made, 2);
+    assert_eq!(made, 0);
 }

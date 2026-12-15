@@ -1,7 +1,9 @@
 # Allocations plan -- Cartel's part
 
 **Status:** agreed 2026-12-13, and built the same day on branch `allocations`, slices 0 to 4, released as 0.10.0
-(section 7). The owner answered every question as recommended, and agreed one release for all four tracks:
+(section 7). K5, a closed ballot's books kept for the next opening, built 2026-12-15 on branch
+`closed-ballots-reused` as 0.11.0 (section 8), at the owner's word on the EtheRAM allocation measurements of the same
+day. The owner answered every question as recommended, and agreed one release for all four tracks:
 
 - **Q11:** (a) one buffer.
 - **Q12:** (a) K3 is measured, then built only if the books' tree is at least 10% of Cartel's bytes at IBFT's peak,
@@ -215,3 +217,36 @@ One branch, a commit a slice, each test seen failing first:
 
 The consumers then take 0.10.0, each on its own branch: IBFT with its I6, Raft as its R6. Nothing here waits on
 another repository.
+
+---
+
+## 8. K5 -- a closed ballot's books kept for the next opening (0.11.0, 2026-12-15)
+
+**Measured.** IBFT's hundred blocks on seven nodes at its `main` of 2026-12-15, under a heap profiler: Cartel's
+ballots made 14,700 of the run's allocations, 1,400 ballots opened, counted and closed. Four a ballot were Cartel's
+own and dropped at its close: the opening's two lists, the first choice's place in the tally and its list of voters.
+Two more are the quorum's answer, which section 6 keeps; the rest are IBFT's own commands.
+
+**What.** The books keep a closed ballot's books behind the open ones', and an opening takes the first left: its
+electorate and thresholds are refilled in the room those lists have, and a choice new to it takes the place and the
+list of voters a closed ballot's choice left. Rows, rejections, outputs and the order they come in are as before; the
+specification is untouched, and every vector passes unchanged. An opening refused lets the books it took go, so what
+a refused command carried never stays held: the books hold at most as many places as were ever open at once, each
+no larger than an opening the bounds admit.
+
+**Measured again,** through IBFT and Raft with the crate patched in:
+
+| | allocations | bytes allocated | run peak |
+|---|---|---|---|
+| IBFT, hundred blocks | 85,694 to 80,150, -6.47% | -0.71% | +0.22%, 1,056 bytes |
+| IBFT, every profile | -2.65% to -6.47% | -0.42% to -0.71% | +0.16% to +0.69% |
+| Raft, every profile | 0 to -0.03% | -- | +120 to +160 bytes |
+
+**What it costs.** The peak: a closed ballot's books are held until the next opening takes them, where they were
+freed, and each open ballot's books are eight bytes larger for the count of choices that marks the tally's own
+places. About 150 bytes a node in IBFT's runs.
+
+**What it leaves.** In IBFT's run, per ballot: the quorum's answer, two lists (section 6), and the opening command's
+own two lists -- IBFT copies its electorate and its one threshold into every `OpenBallot` it sends, 2,800 a hundred
+blocks. A command owns its lists and is observed whole once answered, so the books cannot take them; only a command
+that opens a ballot without carrying them could. That is a specification addition, recorded in `OPEN_POINTS.md`.

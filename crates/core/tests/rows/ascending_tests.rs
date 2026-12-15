@@ -74,3 +74,15 @@ fn numbers_of_numbers_given_in_any_order_is_them_in_ascending_order() {
     // Assert
     assert_eq!(numbers, [1, 3, 5, 5, 9]);
 }
+
+#[test]
+fn refilled_of_numbers_holds_the_numbers_given_in_ascending_order_and_none_held_before() {
+    // Arrange
+    let ascending = Ascending::new(&[9, 5, 3, 7]);
+
+    // Act
+    let refilled = ascending.refilled(&[4, 1, 6]);
+
+    // Assert
+    assert_eq!(refilled.numbers(), &[1, 4, 6]);
+}

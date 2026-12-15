@@ -14,7 +14,7 @@ nothing, every line of it reached by the specification's conformance vectors alo
 
 **Slices 1 to 5 of five are built** (2026-11-16) -- ballots, closing, the watermark, the bounds and claims --,
 closing one ballot at a time (2026-11-29), one choice's voters (2026-12-06) and their count (2026-12-13), conformant
-to version 0.8.0 of the specification in [`spec/`](spec/SPEC.md). Version 0.10.0 is on [crates.io](https://crates.io/crates/cartel).
+to version 0.8.0 of the specification in [`spec/`](spec/SPEC.md). Version 0.11.0 is on [crates.io](https://crates.io/crates/cartel).
 
 ---
 
@@ -99,7 +99,9 @@ A protocol that needs one choice's voters later -- whether they reach its quorum
 certificate -- asks for them alone, from 0.8.0: `ShowVoters` answers that choice's voters and nothing else of the
 ballot, so a read that comes with every vote costs one list, not the ballot's whole record. A protocol that needs only
 whether they reach its quorum yet asks for their count, from 0.10.0: `CountVoters` makes nothing at all, and the
-names are asked for once, when they are to be named.
+names are asked for once, when they are to be named. A protocol that closes its ballots as it goes pays for its first
+alone, from 0.11.0: a ballot opened where another was closed takes the books it left, its lists refilled in their
+room, so opening and counting it allocate nothing but the quorum's answer.
 
 ### Closing
 
@@ -159,7 +161,7 @@ HoneyBadger BFT runs N binary agreements an epoch, each in rounds of its own. A 
 
 ```toml
 [dependencies]
-cartel = "0.10"
+cartel = "0.11"
 ```
 
 ```rust
@@ -238,12 +240,12 @@ The caller owns the protocol. `cartel` owns the books.
 |---|---|
 | Core productive LOC | ~820 |
 | Specification | [`spec/`](./spec/SPEC.md) 0.8.0 — its independent model and the crate answer all 136 vectors as written |
-| Total tests | 307 |
+| Total tests | 319 |
 | Code coverage (productive) | 100%, over every tier and over the conformance tier alone |
 | Crappy functions (CRAP score) | 0 |
 | Unsafe code | 0 — enforced by `#![forbid(unsafe_code)]` |
 | `no_std` | Verified on `thumbv7em-none-eabihf` |
-| Published | [crates.io](https://crates.io/crates/cartel) 0.10.0 |
+| Published | [crates.io](https://crates.io/crates/cartel) 0.11.0 |
 
 ---
 

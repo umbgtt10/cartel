@@ -5,6 +5,37 @@ version it conforms to. The first release is 0.2.0: 0.1.0 on crates.io is the na
 
 ## [Unreleased]
 
+## [0.11.0] — 2026-12-15
+
+### Published on crates.io
+
+A closed ballot's books kept for the next opening: an opening refills the lists a closed ballot left, and a choice new
+to it takes the place and the list of voters a closed ballot's choice left, so a run that closes its ballots as it
+goes allocates nothing to open and count them once its first is done, but the quorum's answer. Conforms to the
+specification's version 0.8.0; every vector answered as before, none added. Measured through IBFT, a hundred blocks
+on seven nodes: allocations 85,694 to 80,150, every profile's between 2.6% and 6.5% fewer, the bytes allocated 0.4%
+to 0.7% fewer -- and every profile's peak between 0.16% and 0.69% higher, 1,056 bytes in a hundred blocks, about 150
+a node: the books a closed ballot left are held until the next opening, not freed. Through Raft, whose elections
+open few ballots: allocations unchanged within 0.03%, every profile's peak 120 to 160 bytes higher. The minor version
+moves for what the changes below call breaking.
+
+#### Changed
+- A ballot opened where another was closed takes the books it left: its electorate and thresholds refilled in the
+  room those lists have, grown only where the new ones are longer, and the places its tally took kept for its
+  choices. An opening there makes no allocation where it made two; a choice new to it none where it made two, its
+  place in the tally and its list of voters. An opening refused lets the books it took go, so what a refused command
+  carried never stays held, and the books never hold more places than were ever open at once
+  (`docs/ALLOCATIONS-PLAN.md`, K5).
+- The memory tier: an opening where another was closed holds nothing and makes nothing, where its two tests counted
+  64 bytes and two allocations; a vote for a choice new to a ballot opened where a voted one was closed rises by
+  nothing, a test of its own.
+- **Breaking,** for code that reaches into the books' parts: `OpenBallot::new` is gone. `OpenBallot` is `Default`;
+  `refilled(electorate, thresholds)` answers books holding an opening's lists and no choice, and `malformed()` the
+  first row those lists break, which the opening rows checked themselves. `OpenBallots::remove` is
+  `forget(ballot) -> bool`, the books kept, and `spare()` answers the books an opening fills. `OpeningRows::opened`
+  takes the books to open the ballot in. `Ascending` is `Default`, and `refilled(numbers)` refills its list in the
+  room it has.
+
 ## [0.10.0] — 2026-12-13
 
 ### Published on crates.io

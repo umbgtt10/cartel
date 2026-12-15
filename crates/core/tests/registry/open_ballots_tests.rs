@@ -8,14 +8,10 @@ use cartel::output::Output;
 use cartel::registry::open_ballot::OpenBallot;
 use cartel::registry::open_ballots::OpenBallots;
 use cartel::rejection::Rejection;
-use cartel::rows::ascending::Ascending;
 
 // A ballot's books over the members given, the last of them its threshold.
 fn open(electorate: &[u64]) -> OpenBallot {
-    OpenBallot::new(
-        Ascending::new(electorate),
-        Ascending::new(&[electorate.len() as u64]),
-    )
+    OpenBallot::default().refilled(electorate, &[electorate.len() as u64])
 }
 
 // Ballots (2, 0, 1), (1, 1, 0), (2, 0, 0) and (1, 0, 2) opened in that order.
@@ -158,7 +154,7 @@ fn contains_of_a_ballot_is_whether_it_is_held() {
 fn count_of_ballots_opened_is_how_many_are_held() {
     // Arrange
     let mut ballots = opened();
-    let _ = ballots.remove(Fixtures::ballot(1, 1, 0));
+    let _ = ballots.forget(Fixtures::ballot(1, 1, 0));
 
     // Act
     let count = ballots.count();
@@ -223,24 +219,120 @@ fn records_of_ballots_are_their_records_in_canonical_order() {
 }
 
 #[test]
-fn remove_of_a_ballot_held_gives_its_books_up_and_of_one_not_held_none() {
+fn forget_of_a_ballot_held_keeps_its_books_for_the_next_opening_and_of_one_not_held_is_false() {
+    // Arrange
+    let mut ballots = opened();
+    ballots.insert(Fixtures::ballot(1, 1, 1), open(&[4, 5]));
+
+    // Act
+    let forgotten =
+        [Fixtures::ballot(1, 1, 1), Fixtures::ballot(1, 1, 1)].map(|ballot| ballots.forget(ballot));
+
+    // Assert
+    assert_eq!(
+        (
+            forgotten,
+            ballots.ballots(),
+            ballots.spare().record(Fixtures::ballot(1, 1, 1))
+        ),
+        (
+            [true, false],
+            vec![
+                Fixtures::ballot(1, 0, 2),
+                Fixtures::ballot(1, 1, 0),
+                Fixtures::ballot(2, 0, 0),
+                Fixtures::ballot(2, 0, 1),
+            ],
+            record(Fixtures::ballot(1, 1, 1), &[4, 5]),
+        )
+    );
+}
+
+#[test]
+fn close_below_leaves_the_ballots_it_closed_unseen() {
     // Arrange
     let mut ballots = opened();
 
     // Act
-    let removed = [Fixtures::ballot(1, 1, 0), Fixtures::ballot(1, 1, 0)]
-        .map(|ballot| ballots.remove(ballot).map(|books| books.record(ballot)));
+    let _ = ballots.close_below(Fixtures::ballot(2, 0, 0));
 
     // Assert
     assert_eq!(
-        (removed, ballots.ballots()),
         (
-            [Some(record(Fixtures::ballot(1, 1, 0), &[1])), None],
+            ballots.count(),
+            ballots.contains(Fixtures::ballot(1, 1, 0)),
+            ballots.get(Fixtures::ballot(1, 0, 2)).is_none(),
+            ballots.ballots(),
+            ballots.records().len(),
+        ),
+        (
+            2,
+            false,
+            true,
+            vec![Fixtures::ballot(2, 0, 0), Fixtures::ballot(2, 0, 1)],
+            2,
+        )
+    );
+}
+
+#[test]
+fn insert_of_books_a_close_left_puts_the_ballot_after_every_ballot_before_it() {
+    // Arrange
+    let mut ballots = opened();
+    let _ = ballots.close_below(Fixtures::ballot(1, 1, 0));
+    let books = ballots.spare().refilled(&[7], &[1]);
+
+    // Act
+    ballots.insert(Fixtures::ballot(1, 2, 0), books);
+
+    // Assert
+    assert_eq!(
+        (ballots.ballots(), ballots.records()[1].clone()),
+        (
             vec![
-                Fixtures::ballot(1, 0, 2),
+                Fixtures::ballot(1, 1, 0),
+                Fixtures::ballot(1, 2, 0),
                 Fixtures::ballot(2, 0, 0),
                 Fixtures::ballot(2, 0, 1),
             ],
+            record(Fixtures::ballot(1, 2, 0), &[7]),
         )
+    );
+}
+
+#[test]
+fn spare_after_a_close_is_the_books_the_closed_ballot_left() {
+    // Arrange
+    let mut ballots = opened();
+    ballots.insert(Fixtures::ballot(1, 0, 0), open(&[3, 6]));
+    let _ = ballots.close_below(Fixtures::ballot(1, 0, 1));
+
+    // Act
+    let spare = ballots.spare();
+
+    // Assert
+    assert_eq!(
+        spare.record(Fixtures::ballot(1, 0, 0)),
+        record(Fixtures::ballot(1, 0, 0), &[3, 6])
+    );
+}
+
+#[test]
+fn spare_with_no_ballot_closed_is_books_holding_nothing() {
+    // Arrange
+    let mut ballots = opened();
+
+    // Act
+    let spare = ballots.spare();
+
+    // Assert
+    assert_eq!(
+        spare.record(Fixtures::ballot(3, 0, 0)),
+        BallotRecord {
+            ballot: Fixtures::ballot(3, 0, 0),
+            electorate: Vec::new(),
+            thresholds: Vec::new(),
+            tally: Vec::new(),
+        }
     );
 }

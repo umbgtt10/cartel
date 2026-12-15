@@ -7,14 +7,13 @@ use cartel::bounds::Bounds;
 use cartel::registry::open_ballot::OpenBallot;
 use cartel::registry::open_ballots::OpenBallots;
 use cartel::rejection::Rejection;
-use cartel::rows::ascending::Ascending;
 use cartel::rows::bound_rows::BoundRows;
 use cartel::rows::closing_rows::ClosingRows;
 use cartel::rows::opening_rows::OpeningRows;
 
 // A ballot the books hold: one member, one threshold.
 fn held() -> OpenBallot {
-    OpenBallot::new(Ascending::new(&[1]), Ascending::new(&[1]))
+    OpenBallot::default().refilled(&[1], &[1])
 }
 
 // Ballot (1, 0, 0) open; the opening asked for is of that ballot.
@@ -22,7 +21,12 @@ fn refusal(electorate: &[u64], thresholds: &[u64]) -> Option<Rejection> {
     let mut ballots = OpenBallots::default();
     ballots.insert(Fixtures::ballot(1, 0, 0), held());
     OpeningRows::new(&ballots, ClosingRows::new(None), unbounded())
-        .opened(Fixtures::ballot(1, 0, 0), electorate, thresholds)
+        .opened(
+            Fixtures::ballot(1, 0, 0),
+            OpenBallot::default(),
+            electorate,
+            thresholds,
+        )
         .err()
 }
 
@@ -42,9 +46,12 @@ fn opened_of_a_ballot_below_the_close_point_is_closed_once_its_form_is_checked()
 
     // Act
     let refused = [
-        rows.opened(Fixtures::ballot(2, 5, 0), &[1], &[1]).err(),
-        rows.opened(Fixtures::ballot(2, 5, 0), &[], &[1]).err(),
-        rows.opened(Fixtures::ballot(3, 0, 0), &[1], &[1]).err(),
+        rows.opened(Fixtures::ballot(2, 5, 0), OpenBallot::default(), &[1], &[1])
+            .err(),
+        rows.opened(Fixtures::ballot(2, 5, 0), OpenBallot::default(), &[], &[1])
+            .err(),
+        rows.opened(Fixtures::ballot(3, 0, 0), OpenBallot::default(), &[1], &[1])
+            .err(),
     ];
 
     // Assert
@@ -65,7 +72,12 @@ fn opened_of_a_ballot_not_open_and_well_formed_is_none() {
 
     // Act
     let refused = OpeningRows::new(&ballots, ClosingRows::new(None), unbounded())
-        .opened(Fixtures::ballot(2, 0, 0), &[3, 1, 2], &[3, 2])
+        .opened(
+            Fixtures::ballot(2, 0, 0),
+            OpenBallot::default(),
+            &[3, 1, 2],
+            &[3, 2],
+        )
         .err();
 
     // Assert
@@ -79,7 +91,12 @@ fn opened_of_a_ballot_well_formed_keeps_its_electorate_and_thresholds_in_ascendi
 
     // Act
     let opened = OpeningRows::new(&ballots, ClosingRows::new(None), unbounded())
-        .opened(Fixtures::ballot(2, 0, 0), &[3, 1, 2], &[3, 2])
+        .opened(
+            Fixtures::ballot(2, 0, 0),
+            OpenBallot::default(),
+            &[3, 1, 2],
+            &[3, 2],
+        )
         .map(|ballot| ballot.record(Fixtures::ballot(2, 0, 0)));
 
     // Assert
@@ -110,9 +127,27 @@ fn opened_of_an_electorate_above_its_bound_comes_after_its_form_and_before_the_b
 
     // Act
     let refused = [
-        rows.opened(Fixtures::ballot(1, 0, 0), &[1, 1], &[1]).err(),
-        rows.opened(Fixtures::ballot(1, 0, 0), &[1, 2], &[1]).err(),
-        rows.opened(Fixtures::ballot(0, 0, 0), &[1, 2], &[1]).err(),
+        rows.opened(
+            Fixtures::ballot(1, 0, 0),
+            OpenBallot::default(),
+            &[1, 1],
+            &[1],
+        )
+        .err(),
+        rows.opened(
+            Fixtures::ballot(1, 0, 0),
+            OpenBallot::default(),
+            &[1, 2],
+            &[1],
+        )
+        .err(),
+        rows.opened(
+            Fixtures::ballot(0, 0, 0),
+            OpenBallot::default(),
+            &[1, 2],
+            &[1],
+        )
+        .err(),
     ];
 
     // Assert
@@ -169,10 +204,14 @@ fn opened_of_an_opening_at_full_books_is_books_full_after_the_ballot() {
 
     // Act
     let refused = [
-        rows.opened(Fixtures::ballot(2, 0, 0), &[1], &[1]).err(),
-        rows.opened(Fixtures::ballot(1, 0, 0), &[1], &[1]).err(),
-        rows.opened(Fixtures::ballot(0, 0, 0), &[1], &[1]).err(),
-        rows.opened(Fixtures::ballot(2, 0, 0), &[], &[1]).err(),
+        rows.opened(Fixtures::ballot(2, 0, 0), OpenBallot::default(), &[1], &[1])
+            .err(),
+        rows.opened(Fixtures::ballot(1, 0, 0), OpenBallot::default(), &[1], &[1])
+            .err(),
+        rows.opened(Fixtures::ballot(0, 0, 0), OpenBallot::default(), &[1], &[1])
+            .err(),
+        rows.opened(Fixtures::ballot(2, 0, 0), OpenBallot::default(), &[], &[1])
+            .err(),
     ];
 
     // Assert
@@ -222,5 +261,28 @@ fn opened_of_thresholds_out_of_range_names_the_lowest_before_any_repeat() {
             Some(Rejection::ThresholdOutOfRange { threshold: 0 }),
             Some(Rejection::ThresholdOutOfRange { threshold: 5 }),
         ]
+    );
+}
+
+#[test]
+fn opened_in_the_books_a_closed_ballot_left_holds_the_opening_s_lists_and_no_choice() {
+    // Arrange
+    let ballots = OpenBallots::default();
+    let rows = OpeningRows::new(&ballots, ClosingRows::new(None), unbounded());
+    let mut left = OpenBallot::default().refilled(&[9, 8, 7, 6], &[3, 4]);
+    let _ = left.count(9, &Fixtures::choice(&[0xaa]));
+
+    // Act
+    let opened = rows.opened(Fixtures::ballot(2, 0, 0), left, &[3, 1, 2], &[2]);
+
+    // Assert
+    assert_eq!(
+        opened.map(|books| books.record(Fixtures::ballot(2, 0, 0))),
+        Ok(BallotRecord {
+            ballot: Fixtures::ballot(2, 0, 0),
+            electorate: vec![1, 2, 3],
+            thresholds: vec![2],
+            tally: Vec::new(),
+        })
     );
 }

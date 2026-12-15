@@ -17,6 +17,17 @@ of Raft's in Cartel are the commit index's watermark. `docs/ALLOCATIONS-PLAN.md`
 
 Agreed 2026-12-13, every question answered as recommended: the four ship together as 0.10.0.
 
+**0.11.0 (2026-12-15).** K5, a closed ballot's books kept for the next opening (`docs/ALLOCATIONS-PLAN.md`,
+section 8): Cartel's own four allocations a ballot gone in a run that closes its ballots as it goes. Through IBFT,
+a hundred blocks: 85,694 allocations to 80,150, the peak 0.2% higher.
+
+**Left open, the owner's: an opening that carries no lists.** What remains of a ballot in IBFT's run is the quorum's
+answer, two lists that released vectors fix, and the `OpenBallot` command's own two lists: IBFT copies its electorate
+and its one threshold into every opening, 2,800 allocations a hundred blocks. The command owns them and is observed
+whole once answered, so the books cannot take them. A command opening a ballot over the electorate and thresholds of
+the books' last opening, say, would carry none; it is a specification addition, a command with rows of its own.
+Nothing asks for it yet beyond these 2,800.
+
 ## Every read copies the ballot out (2026-12-04)
 
 A query is a command like any other: `process(command)` takes `&mut self`, numbers a receipt and reports the call to

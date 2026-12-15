@@ -344,6 +344,31 @@ fn open_of_a_ballot_at_full_books_opens_once_one_is_closed_alone() {
 }
 
 #[test]
+fn open_of_a_ballot_after_a_close_counts_by_its_own_electorate_alone() {
+    // Arrange
+    let mut books = Books::new(Fixtures::instance(), Bounds::default());
+    let _ = books.open(Fixtures::ballot(1, 0, 0), &[1, 2, 3], &[2]);
+    let _ = books.cast(Fixtures::ballot(1, 0, 0), 1, &Fixtures::choice(&[0xaa]));
+    let _ = books.close(Fixtures::point(2, 0));
+    let _ = books.open(Fixtures::ballot(2, 0, 0), &[5, 4], &[2]);
+
+    // Act
+    let outputs = [
+        books.cast(Fixtures::ballot(2, 0, 0), 1, &Fixtures::choice(&[0xaa])),
+        books.cast(Fixtures::ballot(2, 0, 0), 4, &Fixtures::choice(&[0xaa])),
+    ];
+
+    // Assert
+    assert_eq!(
+        outputs,
+        [
+            Output::CommandRejected(Rejection::NotAMember),
+            Output::VoteCounted { count: 1 },
+        ]
+    );
+}
+
+#[test]
 fn open_of_a_ballot_closed_alone_opens_it_again_with_an_empty_tally() {
     // Arrange
     let mut books = Books::new(Fixtures::instance(), Bounds::default());
