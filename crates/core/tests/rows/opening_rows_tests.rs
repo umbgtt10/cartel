@@ -35,6 +35,29 @@ fn unbounded() -> BoundRows {
 }
 
 #[test]
+fn opened_in_the_books_a_closed_ballot_left_holds_the_opening_s_lists_and_no_choice() {
+    // Arrange
+    let ballots = OpenBallots::default();
+    let rows = OpeningRows::new(&ballots, ClosingRows::new(None), unbounded());
+    let mut left = OpenBallot::default().refilled(&[9, 8, 7, 6], &[3, 4]);
+    let _ = left.count(9, &Fixtures::choice(&[0xaa]));
+
+    // Act
+    let opened = rows.opened(Fixtures::ballot(2, 0, 0), left, &[3, 1, 2], &[2]);
+
+    // Assert
+    assert_eq!(
+        opened.map(|books| books.record(Fixtures::ballot(2, 0, 0))),
+        Ok(BallotRecord {
+            ballot: Fixtures::ballot(2, 0, 0),
+            electorate: vec![1, 2, 3],
+            thresholds: vec![2],
+            tally: Vec::new(),
+        })
+    );
+}
+
+#[test]
 fn opened_of_a_ballot_below_the_close_point_is_closed_once_its_form_is_checked() {
     // Arrange
     let ballots = OpenBallots::default();
@@ -261,28 +284,5 @@ fn opened_of_thresholds_out_of_range_names_the_lowest_before_any_repeat() {
             Some(Rejection::ThresholdOutOfRange { threshold: 0 }),
             Some(Rejection::ThresholdOutOfRange { threshold: 5 }),
         ]
-    );
-}
-
-#[test]
-fn opened_in_the_books_a_closed_ballot_left_holds_the_opening_s_lists_and_no_choice() {
-    // Arrange
-    let ballots = OpenBallots::default();
-    let rows = OpeningRows::new(&ballots, ClosingRows::new(None), unbounded());
-    let mut left = OpenBallot::default().refilled(&[9, 8, 7, 6], &[3, 4]);
-    let _ = left.count(9, &Fixtures::choice(&[0xaa]));
-
-    // Act
-    let opened = rows.opened(Fixtures::ballot(2, 0, 0), left, &[3, 1, 2], &[2]);
-
-    // Assert
-    assert_eq!(
-        opened.map(|books| books.record(Fixtures::ballot(2, 0, 0))),
-        Ok(BallotRecord {
-            ballot: Fixtures::ballot(2, 0, 0),
-            electorate: vec![1, 2, 3],
-            thresholds: vec![2],
-            tally: Vec::new(),
-        })
     );
 }
