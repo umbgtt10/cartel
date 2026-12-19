@@ -48,6 +48,21 @@ fn command_of_a_close_reads_its_point() {
 }
 
 #[test]
+fn command_of_a_count_of_voters_reads_its_ballot_and_choice() {
+    // Arrange & Act
+    let command = SpecReader::command(&json!({"CountVoters": {
+        "ballot": {"question": "7", "round": "1", "phase": "2"},
+        "choice": "aabb",
+    }}));
+
+    // Assert
+    assert_eq!(
+        command,
+        Commands::count_voters(States::key(7, 1, 2), &[0xaa, 0xbb])
+    );
+}
+
+#[test]
 fn command_of_a_measure_reads_its_positions_and_threshold() {
     // Arrange
     let value = json!({"MeasureWatermark": {
@@ -69,21 +84,6 @@ fn command_of_a_query_carries_nothing_else() {
 
     // Assert
     assert_eq!(command, Commands::of(CommandName::ListBallots));
-}
-
-#[test]
-fn command_of_a_count_of_voters_reads_its_ballot_and_choice() {
-    // Arrange & Act
-    let command = SpecReader::command(&json!({"CountVoters": {
-        "ballot": {"question": "7", "round": "1", "phase": "2"},
-        "choice": "aabb",
-    }}));
-
-    // Assert
-    assert_eq!(
-        command,
-        Commands::count_voters(States::key(7, 1, 2), &[0xaa, 0xbb])
-    );
 }
 
 #[test]

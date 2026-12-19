@@ -28,6 +28,22 @@ fn alloc_after_stop_is_not_counted() {
 }
 
 #[test]
+fn alloc_while_counting_adds_its_size_to_live_and_to_peak() {
+    // Arrange
+    let allocator = CountingAllocator;
+    allocator.start();
+
+    // Act
+    let pointer = unsafe { allocator.alloc(layout(64)) };
+
+    // Assert
+    assert_eq!(allocator.live(), 64);
+    assert_eq!(allocator.peak(), 64);
+    allocator.stop();
+    unsafe { allocator.dealloc(pointer, layout(64)) };
+}
+
+#[test]
 fn alloc_while_counting_adds_one_to_the_allocations_made() {
     // Arrange
     let allocator = CountingAllocator;
@@ -42,22 +58,6 @@ fn alloc_while_counting_adds_one_to_the_allocations_made() {
     allocator.stop();
     unsafe { allocator.dealloc(first, layout(64)) };
     unsafe { allocator.dealloc(second, layout(8)) };
-}
-
-#[test]
-fn alloc_while_counting_adds_its_size_to_live_and_to_peak() {
-    // Arrange
-    let allocator = CountingAllocator;
-    allocator.start();
-
-    // Act
-    let pointer = unsafe { allocator.alloc(layout(64)) };
-
-    // Assert
-    assert_eq!(allocator.live(), 64);
-    assert_eq!(allocator.peak(), 64);
-    allocator.stop();
-    unsafe { allocator.dealloc(pointer, layout(64)) };
 }
 
 #[test]

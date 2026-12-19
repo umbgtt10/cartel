@@ -21,6 +21,55 @@ fn refilled(electorate: &[u64]) -> OpenBallot {
 }
 
 #[test]
+fn count_in_a_refilled_ballot_counts_a_choice_from_its_first_voter() {
+    // Arrange
+    let mut ballot = refilled(&[1, 4, 7]);
+
+    // Act
+    let output = ballot.count(7, &Fixtures::choice(&[0xbb]));
+
+    // Assert
+    assert_eq!(output, Output::VoteCounted { count: 1 });
+    assert_eq!(
+        ballot.record(Fixtures::ballot(2, 0, 0)).tally,
+        vec![Votes {
+            choice: Fixtures::choice(&[0xbb]),
+            voters: vec![7],
+        }]
+    );
+}
+
+#[test]
+fn count_in_a_refilled_ballot_keeps_its_choices_in_ascending_order() {
+    // Arrange
+    let mut ballot = refilled(&[1, 4, 7]);
+    let _ = ballot.count(1, &Fixtures::choice(&[0xcc]));
+    let _ = ballot.count(7, &Fixtures::choice(&[0xdd]));
+
+    // Act
+    let _ = ballot.count(4, &Fixtures::choice(&[0xbb]));
+
+    // Assert
+    assert_eq!(
+        ballot.record(Fixtures::ballot(2, 0, 0)).tally,
+        vec![
+            Votes {
+                choice: Fixtures::choice(&[0xbb]),
+                voters: vec![4],
+            },
+            Votes {
+                choice: Fixtures::choice(&[0xcc]),
+                voters: vec![1],
+            },
+            Votes {
+                choice: Fixtures::choice(&[0xdd]),
+                voters: vec![7],
+            },
+        ]
+    );
+}
+
+#[test]
 fn count_of_a_vote_that_reaches_a_threshold_answers_the_quorum() {
     // Arrange
     let mut ballot = ballot();
@@ -77,6 +126,41 @@ fn is_member_of_the_electorate_s_members_alone_holds() {
 }
 
 #[test]
+fn malformed_of_lists_is_the_first_row_they_break_in_the_matrix_s_order() {
+    // Arrange
+    let openings: [(&[u64], &[u64]); 7] = [
+        (&[], &[]),
+        (&[2, 1, 2], &[]),
+        (&[1, 2], &[]),
+        (&[1, 2], &[5, 0, 3, 3]),
+        (&[1, 2], &[4, 3, 3]),
+        (&[1, 2, 3], &[2, 2]),
+        (&[1, 2, 3], &[2]),
+    ];
+
+    // Act
+    let refused = openings.map(|(electorate, thresholds)| {
+        OpenBallot::default()
+            .refilled(electorate, thresholds)
+            .malformed()
+    });
+
+    // Assert
+    assert_eq!(
+        refused,
+        [
+            Some(Rejection::EmptyElectorate),
+            Some(Rejection::RepeatedMember { member: 2 }),
+            Some(Rejection::NoThresholds),
+            Some(Rejection::ThresholdOutOfRange { threshold: 0 }),
+            Some(Rejection::ThresholdOutOfRange { threshold: 3 }),
+            Some(Rejection::RepeatedThreshold { threshold: 2 }),
+            None,
+        ]
+    );
+}
+
+#[test]
 fn record_of_a_ballot_is_its_electorate_thresholds_and_tally_in_order() {
     // Arrange
     let mut ballot = ballot();
@@ -105,6 +189,38 @@ fn record_of_a_ballot_is_its_electorate_thresholds_and_tally_in_order() {
                 },
             ],
         }
+    );
+}
+
+#[test]
+fn refilled_of_a_voted_ballot_holds_the_new_lists_and_no_choice() {
+    // Arrange
+    let mut voted = ballot();
+    let _ = voted.count(4, &Fixtures::choice(&[0xcc]));
+    let _ = voted.count(1, &Fixtures::choice(&[0xaa]));
+
+    // Act
+    let ballot = voted.refilled(&[8, 7], &[2]);
+
+    // Assert
+    assert_eq!(
+        (
+            ballot.record(Fixtures::ballot(2, 0, 0)),
+            ballot.counted(4),
+            ballot.voter_count(&Fixtures::choice(&[0xaa])),
+            ballot.is_member(1),
+        ),
+        (
+            BallotRecord {
+                ballot: Fixtures::ballot(2, 0, 0),
+                electorate: vec![7, 8],
+                thresholds: vec![2],
+                tally: Vec::new(),
+            },
+            None,
+            0,
+            false,
+        )
     );
 }
 
@@ -218,120 +334,4 @@ fn voters_of_a_choice_no_member_voted_for_are_none() {
 
     // Assert
     assert_eq!(voters, Vec::<u64>::new());
-}
-
-#[test]
-fn count_in_a_refilled_ballot_counts_a_choice_from_its_first_voter() {
-    // Arrange
-    let mut ballot = refilled(&[1, 4, 7]);
-
-    // Act
-    let output = ballot.count(7, &Fixtures::choice(&[0xbb]));
-
-    // Assert
-    assert_eq!(output, Output::VoteCounted { count: 1 });
-    assert_eq!(
-        ballot.record(Fixtures::ballot(2, 0, 0)).tally,
-        vec![Votes {
-            choice: Fixtures::choice(&[0xbb]),
-            voters: vec![7],
-        }]
-    );
-}
-
-#[test]
-fn count_in_a_refilled_ballot_keeps_its_choices_in_ascending_order() {
-    // Arrange
-    let mut ballot = refilled(&[1, 4, 7]);
-    let _ = ballot.count(1, &Fixtures::choice(&[0xcc]));
-    let _ = ballot.count(7, &Fixtures::choice(&[0xdd]));
-
-    // Act
-    let _ = ballot.count(4, &Fixtures::choice(&[0xbb]));
-
-    // Assert
-    assert_eq!(
-        ballot.record(Fixtures::ballot(2, 0, 0)).tally,
-        vec![
-            Votes {
-                choice: Fixtures::choice(&[0xbb]),
-                voters: vec![4],
-            },
-            Votes {
-                choice: Fixtures::choice(&[0xcc]),
-                voters: vec![1],
-            },
-            Votes {
-                choice: Fixtures::choice(&[0xdd]),
-                voters: vec![7],
-            },
-        ]
-    );
-}
-
-#[test]
-fn malformed_of_lists_is_the_first_row_they_break_in_the_matrix_s_order() {
-    // Arrange
-    let openings: [(&[u64], &[u64]); 7] = [
-        (&[], &[]),
-        (&[2, 1, 2], &[]),
-        (&[1, 2], &[]),
-        (&[1, 2], &[5, 0, 3, 3]),
-        (&[1, 2], &[4, 3, 3]),
-        (&[1, 2, 3], &[2, 2]),
-        (&[1, 2, 3], &[2]),
-    ];
-
-    // Act
-    let refused = openings.map(|(electorate, thresholds)| {
-        OpenBallot::default()
-            .refilled(electorate, thresholds)
-            .malformed()
-    });
-
-    // Assert
-    assert_eq!(
-        refused,
-        [
-            Some(Rejection::EmptyElectorate),
-            Some(Rejection::RepeatedMember { member: 2 }),
-            Some(Rejection::NoThresholds),
-            Some(Rejection::ThresholdOutOfRange { threshold: 0 }),
-            Some(Rejection::ThresholdOutOfRange { threshold: 3 }),
-            Some(Rejection::RepeatedThreshold { threshold: 2 }),
-            None,
-        ]
-    );
-}
-
-#[test]
-fn refilled_of_a_voted_ballot_holds_the_new_lists_and_no_choice() {
-    // Arrange
-    let mut voted = ballot();
-    let _ = voted.count(4, &Fixtures::choice(&[0xcc]));
-    let _ = voted.count(1, &Fixtures::choice(&[0xaa]));
-
-    // Act
-    let ballot = voted.refilled(&[8, 7], &[2]);
-
-    // Assert
-    assert_eq!(
-        (
-            ballot.record(Fixtures::ballot(2, 0, 0)),
-            ballot.counted(4),
-            ballot.voter_count(&Fixtures::choice(&[0xaa])),
-            ballot.is_member(1),
-        ),
-        (
-            BallotRecord {
-                ballot: Fixtures::ballot(2, 0, 0),
-                electorate: vec![7, 8],
-                thresholds: vec![2],
-                tally: Vec::new(),
-            },
-            None,
-            0,
-            false,
-        )
-    );
 }

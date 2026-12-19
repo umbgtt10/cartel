@@ -52,18 +52,6 @@ fn lowest_repeat_of_numbers_given_more_than_once_is_the_lowest_of_them() {
 }
 
 #[test]
-fn repeats_of_numbers_is_every_one_given_more_than_once_in_ascending_order() {
-    // Arrange & Act
-    let all = [
-        Ascending::new(&[9, 5, 3, 5, 3, 9, 1]).repeats(),
-        Ascending::new(&[3, 1, 2]).repeats(),
-    ];
-
-    // Assert
-    assert_eq!(all, [vec![3, 5, 9], Vec::new()]);
-}
-
-#[test]
 fn numbers_of_numbers_given_in_any_order_is_them_in_ascending_order() {
     // Arrange
     let ascending = Ascending::new(&[9, 5, 3, 5, 1]);
@@ -85,4 +73,16 @@ fn refilled_of_numbers_holds_the_numbers_given_in_ascending_order_and_none_held_
 
     // Assert
     assert_eq!(refilled.numbers(), &[1, 4, 6]);
+}
+
+#[test]
+fn repeats_of_numbers_is_every_one_given_more_than_once_in_ascending_order() {
+    // Arrange & Act
+    let all = [
+        Ascending::new(&[9, 5, 3, 5, 3, 9, 1]).repeats(),
+        Ascending::new(&[3, 1, 2]).repeats(),
+    ];
+
+    // Assert
+    assert_eq!(all, [vec![3, 5, 9], Vec::new()]);
 }

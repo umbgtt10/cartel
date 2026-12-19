@@ -35,6 +35,36 @@ const BALLOTS: [Ballot; 3] = [
 ];
 
 #[test]
+fn process_of_every_count_of_voters_answers_as_the_model_does() {
+    // Arrange
+    let questions =
+        OneChoiceQuestions::new(|ballot, choice| Command::CountVoters { ballot, choice });
+
+    // Act
+    let (departures, reached) = questions.process();
+
+    // Assert
+    assert!(
+        departures.is_empty(),
+        "{} departures, the first {:?}",
+        departures.len(),
+        departures.first()
+    );
+    assert_eq!(
+        reached,
+        [
+            "BallotClosed",
+            "BallotNotOpen",
+            "ChoiceTooLong",
+            "VotersCounted"
+        ]
+        .map(String::from)
+        .into_iter()
+        .collect()
+    );
+}
+
+#[test]
 fn process_of_every_query_answers_as_the_model_does() {
     // Arrange
     let mut departures = Vec::new();
@@ -84,36 +114,6 @@ fn process_of_every_query_answers_as_the_model_does() {
             "BallotShown",
             "BallotsListed",
             "BooksShown"
-        ]
-        .map(String::from)
-        .into_iter()
-        .collect()
-    );
-}
-
-#[test]
-fn process_of_every_count_of_voters_answers_as_the_model_does() {
-    // Arrange
-    let questions =
-        OneChoiceQuestions::new(|ballot, choice| Command::CountVoters { ballot, choice });
-
-    // Act
-    let (departures, reached) = questions.process();
-
-    // Assert
-    assert!(
-        departures.is_empty(),
-        "{} departures, the first {:?}",
-        departures.len(),
-        departures.first()
-    );
-    assert_eq!(
-        reached,
-        [
-            "BallotClosed",
-            "BallotNotOpen",
-            "ChoiceTooLong",
-            "VotersCounted"
         ]
         .map(String::from)
         .into_iter()

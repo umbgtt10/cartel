@@ -103,6 +103,45 @@ fn cast_of_a_vote_the_ballot_s_own_rows_refuse_is_refused_and_not_counted() {
 }
 
 #[test]
+fn close_below_leaves_the_ballots_it_closed_unseen() {
+    // Arrange
+    let mut ballots = opened();
+
+    // Act
+    let _ = ballots.close_below(Fixtures::ballot(2, 0, 0));
+
+    // Assert
+    assert_eq!(
+        (
+            ballots.count(),
+            ballots.contains(Fixtures::ballot(1, 1, 0)),
+            ballots.get(Fixtures::ballot(1, 0, 2)).is_none(),
+            ballots.ballots(),
+            ballots.records().len(),
+        ),
+        (
+            2,
+            false,
+            true,
+            vec![Fixtures::ballot(2, 0, 0), Fixtures::ballot(2, 0, 1)],
+            2,
+        )
+    );
+}
+
+#[test]
+fn close_below_of_a_ballot_before_every_one_held_closes_none() {
+    // Arrange
+    let mut ballots = opened();
+
+    // Act
+    let closed = ballots.close_below(Fixtures::ballot(0, 5, 5));
+
+    // Assert
+    assert_eq!((closed, ballots.count()), (Vec::new(), 4));
+}
+
+#[test]
 fn close_below_of_a_ballot_names_every_ballot_before_it_in_order_and_keeps_the_rest() {
     // Arrange
     let mut ballots = opened();
@@ -118,18 +157,6 @@ fn close_below_of_a_ballot_names_every_ballot_before_it_in_order_and_keeps_the_r
             vec![Fixtures::ballot(2, 0, 0), Fixtures::ballot(2, 0, 1)],
         )
     );
-}
-
-#[test]
-fn close_below_of_a_ballot_before_every_one_held_closes_none() {
-    // Arrange
-    let mut ballots = opened();
-
-    // Act
-    let closed = ballots.close_below(Fixtures::ballot(0, 5, 5));
-
-    // Assert
-    assert_eq!((closed, ballots.count()), (Vec::new(), 4));
 }
 
 #[test]
@@ -161,6 +188,36 @@ fn count_of_ballots_opened_is_how_many_are_held() {
 
     // Assert
     assert_eq!(count, 3);
+}
+
+#[test]
+fn forget_of_a_ballot_held_keeps_its_books_for_the_next_opening_and_of_one_not_held_is_false() {
+    // Arrange
+    let mut ballots = opened();
+    ballots.insert(Fixtures::ballot(1, 1, 1), open(&[4, 5]));
+
+    // Act
+    let forgotten =
+        [Fixtures::ballot(1, 1, 1), Fixtures::ballot(1, 1, 1)].map(|ballot| ballots.forget(ballot));
+
+    // Assert
+    assert_eq!(
+        (
+            forgotten,
+            ballots.ballots(),
+            ballots.spare().record(Fixtures::ballot(1, 1, 1))
+        ),
+        (
+            [true, false],
+            vec![
+                Fixtures::ballot(1, 0, 2),
+                Fixtures::ballot(1, 1, 0),
+                Fixtures::ballot(2, 0, 0),
+                Fixtures::ballot(2, 0, 1),
+            ],
+            record(Fixtures::ballot(1, 1, 1), &[4, 5]),
+        )
+    );
 }
 
 #[test]
@@ -199,83 +256,6 @@ fn insert_of_a_ballot_puts_it_after_every_ballot_before_it() {
 }
 
 #[test]
-fn records_of_ballots_are_their_records_in_canonical_order() {
-    // Arrange
-    let mut ballots = OpenBallots::default();
-    ballots.insert(Fixtures::ballot(3, 0, 0), open(&[2, 3]));
-    ballots.insert(Fixtures::ballot(1, 0, 0), open(&[1]));
-
-    // Act
-    let records = ballots.records();
-
-    // Assert
-    assert_eq!(
-        records,
-        vec![
-            record(Fixtures::ballot(1, 0, 0), &[1]),
-            record(Fixtures::ballot(3, 0, 0), &[2, 3]),
-        ]
-    );
-}
-
-#[test]
-fn forget_of_a_ballot_held_keeps_its_books_for_the_next_opening_and_of_one_not_held_is_false() {
-    // Arrange
-    let mut ballots = opened();
-    ballots.insert(Fixtures::ballot(1, 1, 1), open(&[4, 5]));
-
-    // Act
-    let forgotten =
-        [Fixtures::ballot(1, 1, 1), Fixtures::ballot(1, 1, 1)].map(|ballot| ballots.forget(ballot));
-
-    // Assert
-    assert_eq!(
-        (
-            forgotten,
-            ballots.ballots(),
-            ballots.spare().record(Fixtures::ballot(1, 1, 1))
-        ),
-        (
-            [true, false],
-            vec![
-                Fixtures::ballot(1, 0, 2),
-                Fixtures::ballot(1, 1, 0),
-                Fixtures::ballot(2, 0, 0),
-                Fixtures::ballot(2, 0, 1),
-            ],
-            record(Fixtures::ballot(1, 1, 1), &[4, 5]),
-        )
-    );
-}
-
-#[test]
-fn close_below_leaves_the_ballots_it_closed_unseen() {
-    // Arrange
-    let mut ballots = opened();
-
-    // Act
-    let _ = ballots.close_below(Fixtures::ballot(2, 0, 0));
-
-    // Assert
-    assert_eq!(
-        (
-            ballots.count(),
-            ballots.contains(Fixtures::ballot(1, 1, 0)),
-            ballots.get(Fixtures::ballot(1, 0, 2)).is_none(),
-            ballots.ballots(),
-            ballots.records().len(),
-        ),
-        (
-            2,
-            false,
-            true,
-            vec![Fixtures::ballot(2, 0, 0), Fixtures::ballot(2, 0, 1)],
-            2,
-        )
-    );
-}
-
-#[test]
 fn insert_of_books_a_close_left_puts_the_ballot_after_every_ballot_before_it() {
     // Arrange
     let mut ballots = opened();
@@ -297,6 +277,26 @@ fn insert_of_books_a_close_left_puts_the_ballot_after_every_ballot_before_it() {
             ],
             record(Fixtures::ballot(1, 2, 0), &[7]),
         )
+    );
+}
+
+#[test]
+fn records_of_ballots_are_their_records_in_canonical_order() {
+    // Arrange
+    let mut ballots = OpenBallots::default();
+    ballots.insert(Fixtures::ballot(3, 0, 0), open(&[2, 3]));
+    ballots.insert(Fixtures::ballot(1, 0, 0), open(&[1]));
+
+    // Act
+    let records = ballots.records();
+
+    // Assert
+    assert_eq!(
+        records,
+        vec![
+            record(Fixtures::ballot(1, 0, 0), &[1]),
+            record(Fixtures::ballot(3, 0, 0), &[2, 3]),
+        ]
     );
 }
 

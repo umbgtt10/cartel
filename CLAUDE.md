@@ -43,7 +43,7 @@ The `no_std` check builds the crate and the specification's model for
 `thumbv7em-none-eabihf`, a target with no std at all, which
 `rust-toolchain.toml` installs.
 
-Stage 2 is `cargo xtask stage2`, as beggar's: stern4rust, then dry4rust
+Stage 2 is `cargo xtask stage2`, as beggar's: stern4rust, grout4rust and shuck4rust, then dry4rust
 against `dry4rust-baseline.json`, crap4rust, the coverage gate twice -- the
 second on the build the first left --, twin4rust, iceberg4rust and cargo-deny, in that order. The gates come from
 `serge4rust`, the house's gates as a library: the gate trait, the sequence, the
