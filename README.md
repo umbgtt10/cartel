@@ -227,10 +227,10 @@ The caller owns the protocol. `cartel` owns the books.
 |---|---|---|
 | [`spec/`](./spec/SPEC.md) | The normative specification: a decision table of 27 rows and 136 conformance vectors, each receipt written by hand | — |
 | `crates/spec-model/` | The specification's independent model: its decision table read and interpreted, depending on nothing of the crate | 113 |
-| `crates/core/` unit tests | Each type and each row in isolation, and the front page's and the README's examples | 107 |
+| `crates/core/` unit tests | Each type and each row in isolation, and the front page's and the README's examples | 118 |
 | `validation/ladder/` | Conformance to the specification, of the model and then of the crate; every command in every situation over small electorates and bounds, against the model; properties over random command sequences, the crate against the model among them; logs replayed | 39 |
 | `validation/core-validation/` | A seeded cluster simulation: honest, crashed and equivocating members, votes lost, duplicated and reordered, nodes restarting or closing the ballot alone and opening it again, and quorum intersection checked across them | 19 |
-| `validation/memory/` | A counting allocator: the books holding what their votes need and nothing for refusals and queries, nothing after a drop, no more than they hold full when flooded beyond their bounds, no more after a hundred rounds of ballots closed one at a time than after one, nothing copied for a vote whose choice its ballot already counts, a ballot opened holding its electorate and thresholds as lists alone and making them once each, a vote for a new choice its place and its voters' list alone, a read of one choice's voters making their list alone and a count of them nothing, and a measure and a claim making one copy of what they carry | 29 |
+| `validation/memory/` | A counting allocator: the books holding what their votes need and nothing for refusals and queries, nothing after a drop, no more than they hold full when flooded beyond their bounds, no more after a hundred rounds of ballots closed one at a time than after one, nothing copied for a vote whose choice its ballot already counts, a ballot opened holding its electorate and thresholds as lists alone and making them once each, a vote for a new choice its place and its voters' list alone, a read of one choice's voters making their list alone and a count of them nothing, and a measure and a claim making one copy of what they carry | 30 |
 
 ---
 
