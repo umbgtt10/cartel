@@ -319,8 +319,8 @@ clone, on each machine.
 ## Roadmap
 
 `cartel` was built in five additive slices -- ballots, closing, the watermark, the bounds, claims -- each a release,
-each answering every vector of the ones before it unchanged. All five are built. Raft's integration is built, a
-plug-in of its own keeping its consensus books in every one of its deployments; IBFT's follows.
+each answering every vector of the ones before it unchanged. All five are built, and so are both protocols'
+integrations, Raft's and IBFT's, each a plug-in of its own keeping its consensus books in every one of its deployments.
 
 Nothing more is built ahead of need. Closing one ballot at a time, the first of these to be built, came in 0.7.0
 for HoneyBadger BFT's binary agreements, which decide out of order, and one choice's voters in 0.8.0 and their count in 0.10.0, for
